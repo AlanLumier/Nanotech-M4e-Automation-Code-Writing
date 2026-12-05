@@ -1529,7 +1529,7 @@ select:focus {
         currentPath = path;
         drawPath(path);
         generateCode(path);
-        resetAnimation();
+        resetAnimation({ silent: true });
         enableAnimButtons(true);
         $('animStatus').textContent = '就绪（点击播放）';
         showToast(`路径已规划完成，共 ${path.length - 1} 步`, 'success');
@@ -1702,14 +1702,23 @@ select:focus {
         showToast('机器人已暂停', 'warning');
     }
 
-    function resetAnimation() {
-        pauseAnimation();
+    function resetAnimation(options = {}) {
+        // 规划路线后调用时静默重置，避免连着弹出暂停 / 回到起点两条提示
+        const silent = Boolean(options.silent);
+        if (silent) {
+            isPlaying = false;
+            if (animFrame) cancelAnimationFrame(animFrame);
+        } else {
+            pauseAnimation();
+        }
         animIdx = 0;
         animProgress = 0;
         updateRobotPosition();
         robotEl.style.display = 'block';
-        $('animStatus').textContent = '已重置';
-        showToast('机器人已回到起点', 'info');
+        if (!silent) {
+            $('animStatus').textContent = '已重置';
+            showToast('机器人已回到起点', 'info');
+        }
     }
 
     function setAnimSpeed(value) {
