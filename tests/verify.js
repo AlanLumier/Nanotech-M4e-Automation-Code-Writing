@@ -536,7 +536,8 @@ function cssIssues(cssFiles) {
     return {
         missingVars: [...new Set(missingVars)],
         modalClipped: /\.modal-card\s*\{[^}]*overflow:\s*hidden/.test(css),
-        hasRing: /@keyframes\s+card-ring/.test(css) && /\.modal-card::after\s*\{/.test(css)
+        hasRing: /@keyframes\s+card-ring/.test(css) && /\.modal-card::after\s*\{/.test(css),
+        hasToastGlow: /@keyframes\s+toast-glow/.test(css) && /\.toast::before\s*\{/.test(css)
     };
 }
 
@@ -551,6 +552,8 @@ try {
     else fail('弹窗卡片仍设置了 overflow: hidden，光晕会被裁掉');
     if (indexStyles.hasRing) pass('弹窗发光规则存在');
     else fail('弹窗发光规则缺失');
+    if (indexStyles.hasToastGlow) pass('顶部提示条发光规则存在');
+    else fail('顶部提示条发光规则缺失');
 
     const moreStyles = cssIssues(moreCss);
     if (moreStyles.missingVars.length === 0) pass('方案页样式变量定义完整');

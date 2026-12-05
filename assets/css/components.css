@@ -274,10 +274,48 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
     50% { box-shadow: 0 0 0 6px rgba(47, 107, 255, 0.16); }
 }
 
-/* ---------- 提示条出入场更柔和 ---------- */
-.toast {
-    animation: toast-soft 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+/* ---------- 提示条：顶栏下方的居中通知，带类型色描边与出现发光 ---------- */
+.toast-container {
+    top: 84px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: min(600px, calc(100vw - 32px));
+    align-items: center;
 }
+
+.toast {
+    --toast-accent: var(--accent);
+    position: relative;
+    min-width: 300px;
+    max-width: 100%;
+    padding: 11px 12px 12px;
+    border-radius: 12px;
+    border-color: var(--line-strong);
+    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.45), 0 2px 6px rgba(15, 23, 42, 0.06);
+    animation:
+        toast-soft 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+        toast-glow 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.02s 1;
+}
+
+/* 顶部一条类型色细线 */
+.toast::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--toast-accent);
+    opacity: 0.9;
+}
+
+.toast-success { --toast-accent: var(--start); border-color: rgba(15, 159, 110, 0.3); }
+.toast-error { --toast-accent: var(--end); border-color: rgba(229, 72, 77, 0.3); }
+.toast-warning { --toast-accent: var(--waypoint); border-color: rgba(240, 160, 32, 0.34); }
+
+.toast-icon { border-radius: 8px; }
 
 .toast.exiting {
     opacity: 0;
@@ -289,9 +327,27 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
     to { opacity: 1; transform: none; }
 }
 
+/* 出现瞬间沿边缘亮一圈同色光，再淡出 */
+@keyframes toast-glow {
+    0% {
+        box-shadow: 0 0 0 0 var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
+    }
+    32% {
+        box-shadow: 0 0 0 3px var(--toast-accent), 0 0 20px 4px var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
+    }
+    100% {
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0), 0 0 20px 4px rgba(0, 0, 0, 0), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
+    }
+}
+
+@media (max-width: 820px) {
+    .toast-container { top: 76px; }
+    .toast { min-width: 0; width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    body.is-first-run .nav-link-accent { animation: none; }
     .toast { animation: none; }
+    body.is-first-run .nav-link-accent { animation: none; }
 }
 
 /* ---------- 弹窗 v2：图标胶囊 + 底部操作条 + 出现时边缘发光 ---------- */
@@ -384,31 +440,6 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
 }
 
 .guide-points .icon { color: var(--start); flex: none; }
-
-/* ---------- 提示条：居中显示在顶栏下方 ---------- */
-.toast-container {
-    top: 84px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: auto;
-    max-width: min(600px, calc(100vw - 32px));
-    align-items: center;
-}
-
-.toast {
-    min-width: 300px;
-    max-width: 100%;
-    border-radius: 12px;
-    border-color: var(--line-strong);
-    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.45), 0 2px 6px rgba(15, 23, 42, 0.06);
-    padding: 11px 12px 12px;
-}
-
-@media (max-width: 820px) {
-    .toast-container { top: 76px; }
-    .toast { min-width: 0; width: 100%; }
-}
 
 /* ---------- doc-link 作为按钮使用 ---------- */
 button.doc-link {
