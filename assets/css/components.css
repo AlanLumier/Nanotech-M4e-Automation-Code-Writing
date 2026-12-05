@@ -251,6 +251,51 @@ select:hover { border-color: var(--hover-border); }
 .switch-title { font-size: 13px; color: var(--ink); }
 .switch-desc { font-size: 11.5px; color: var(--ink-3); }
 
+/* ---------- 方案与文档入口：高亮 + 首次进入轻脉冲 ---------- */
+.nav-link-accent {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-link-accent .icon { color: var(--accent); }
+
+.nav-link-accent:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.nav-link-accent:hover .icon { color: #fff; }
+
+body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
+
+@keyframes nav-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(47, 107, 255, 0); }
+    50% { box-shadow: 0 0 0 6px rgba(47, 107, 255, 0.16); }
+}
+
+/* ---------- 提示条出入场更柔和 ---------- */
+.toast {
+    animation: toast-soft 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toast.exiting {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+}
+
+@keyframes toast-soft {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.is-first-run .nav-link-accent { animation: none; }
+    .toast { animation: none; }
+}
+
 /* ---------- doc-link 作为按钮使用 ---------- */
 button.doc-link {
     width: 100%;

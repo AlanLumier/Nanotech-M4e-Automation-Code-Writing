@@ -234,6 +234,8 @@ try {
     });
     if (seenEnv.elements.noticeModal.classList.contains('is-open')) pass('引导已完成时正常显示更新弹窗');
     else fail('引导已完成时更新弹窗未显示');
+    if (!seenEnv.sandbox.document.body.classList.contains('is-first-run')) pass('引导已完成时入口不再高亮');
+    else fail('引导已完成时入口仍高亮');
 } catch (err) {
     fail('引导完成分支异常：' + err.message);
 }
@@ -339,6 +341,15 @@ if (!M4E || !M4E.app) {
     // 引导标记
     if (M4E.onboarding && M4E.onboarding.hasSeen() === false) pass('首次进入需要新手引导');
     else fail('引导标记初始值异常');
+
+    const steps = M4E.onboarding.steps || [];
+    const stepsValid = steps.length >= 9 && steps.every((s) => s.title && s.text);
+    if (stepsValid) pass('新手引导步骤充足（' + steps.length + ' 步，均含标题与说明）');
+    else fail('新手引导步骤不足或缺少文案');
+
+    if (env.sandbox.document.body.classList.contains('is-first-run')) pass('首次进入给方案页入口打上高亮标记');
+    else fail('首次进入未打高亮标记');
+
     M4E.onboarding.markSeen();
     if (M4E.onboarding.hasSeen()) pass('引导完成后写入标记');
     else fail('引导标记未写入');

@@ -96,11 +96,24 @@
         }
     }
 
+    const TIP_KEY = 'm4e.moreTip.v1';
+
+    function showArrivalTip() {
+        try {
+            if (global.localStorage.getItem(TIP_KEY) === '1') return;
+            global.localStorage.setItem(TIP_KEY, '1');
+        } catch (err) {
+            return;
+        }
+        M4E.toast.show('方案与文档：保存 / 导入方案，导入的方案会在编辑器下次打开时自动载入', 'info', 4200);
+    }
+
     function init() {
         M4E.theme.init();
         bind();
         refreshPlanStatus();
         refreshOnboarding();
+        showArrivalTip();
     }
 
     M4E.more = { init, refreshPlanStatus, refreshOnboarding, ACTIONS };
