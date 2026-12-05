@@ -537,7 +537,8 @@ function cssIssues(cssFiles) {
         missingVars: [...new Set(missingVars)],
         modalClipped: /\.modal-card\s*\{[^}]*overflow:\s*hidden/.test(css),
         hasRing: /@keyframes\s+card-ring/.test(css) && /\.modal-card::after\s*\{/.test(css),
-        hasToastGlow: /@keyframes\s+toast-glow/.test(css) && /\.toast::before\s*\{/.test(css)
+        hasToastGlow: /@keyframes\s+toast-glow/.test(css) && /animation:\s*[^;]*toast-glow/.test(css),
+        toastTopLine: /\.toast::before\s*\{/.test(css)
     };
 }
 
@@ -554,6 +555,8 @@ try {
     else fail('弹窗发光规则缺失');
     if (indexStyles.hasToastGlow) pass('顶部提示条发光规则存在');
     else fail('顶部提示条发光规则缺失');
+    if (!indexStyles.toastTopLine) pass('顶部提示条不再有顶部亮线');
+    else fail('顶部提示条仍保留顶部亮线');
 
     const moreStyles = cssIssues(moreCss);
     if (moreStyles.missingVars.length === 0) pass('方案页样式变量定义完整');

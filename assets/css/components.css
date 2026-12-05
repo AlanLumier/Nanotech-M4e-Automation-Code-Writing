@@ -299,18 +299,6 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
         toast-glow 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.02s 1;
 }
 
-/* 顶部一条类型色细线 */
-.toast::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--toast-accent);
-    opacity: 0.9;
-}
-
 .toast-success { --toast-accent: var(--start); border-color: rgba(15, 159, 110, 0.3); }
 .toast-error { --toast-accent: var(--end); border-color: rgba(229, 72, 77, 0.3); }
 .toast-warning { --toast-accent: var(--waypoint); border-color: rgba(240, 160, 32, 0.34); }
