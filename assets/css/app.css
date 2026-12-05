@@ -565,10 +565,10 @@ select:focus {
 
 .module-item {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-columns: 40px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
-    padding: 10px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--line);
 }
 
@@ -584,12 +584,21 @@ select:focus {
     text-align: center;
 }
 
-.module-name { font-size: 13px; color: var(--ink); }
+.module-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.module-name { font-size: 12.5px; color: var(--ink); }
 
 .module-args {
-    font: 500 11px/1 var(--font-mono);
+    font: 500 10.5px/1.4 var(--font-mono);
     color: var(--ink-3);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* ---------- 文档 ---------- */
@@ -801,8 +810,6 @@ select:focus {
     .app-bar { padding: 0 16px; gap: 12px; }
     .column-side { grid-template-columns: minmax(0, 1fr); }
     .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .metric:nth-child(3n) { border-right: none; }
-    .metric:nth-child(-n + 3) { border-bottom: 1px solid var(--line); }
     .canvas { margin: 0 12px; padding: 14px 10px; }
     .toolbar, .panel-head, .field-grid, .panel-actions, .anim-bar, .calc, .calc-actions, .doc-list, .module-list { padding-left: 14px; padding-right: 14px; }
     .field-grid { grid-template-columns: minmax(0, 1fr); }

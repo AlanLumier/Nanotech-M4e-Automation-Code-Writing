@@ -120,13 +120,12 @@
                 </div>
 
                 <div class="metrics">
-                    <div class="metric"><span class="metric-label">起点</span><span class="metric-value" id="startValue">未选</span></div>
-                    <div class="metric"><span class="metric-label">终点</span><span class="metric-value" id="endValue">未选</span></div>
-                    <div class="metric"><span class="metric-label">途经点</span><span class="metric-value" id="waypointValue">0</span></div>
+                    <div class="metric metric-start"><span class="metric-label">起点</span><span class="metric-value" id="startValue">未选</span></div>
+                    <div class="metric metric-end"><span class="metric-label">终点</span><span class="metric-value" id="endValue">未选</span></div>
+                    <div class="metric metric-waypoint"><span class="metric-label">途经点</span><span class="metric-value" id="waypointValue">0</span></div>
                     <div class="metric"><span class="metric-label">步数</span><span class="metric-value" id="stepValue">—</span></div>
                     <div class="metric"><span class="metric-label">转向</span><span class="metric-value" id="turnValue">—</span></div>
                     <div class="metric"><span class="metric-label">预估耗时</span><span class="metric-value" id="estimateValue">—</span></div>
-                    <div class="metric"><span class="metric-label">播放进度</span><span class="metric-value" id="progressValue">0%</span></div>
                 </div>
 
                 <div class="anim-bar">
@@ -148,15 +147,18 @@
                         <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>显示 / 隐藏
                     </button>
                     <span class="anim-status" id="animStatus"></span>
-                    <div class="anim-progress" id="animProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="播放进度">
-                        <span class="anim-progress-bar" id="animProgressBar"></span>
+                    <div class="anim-progress-row">
+                        <div class="anim-progress" id="animProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="播放进度">
+                            <span class="anim-progress-bar" id="animProgressBar"></span>
+                        </div>
+                        <span class="anim-percent" id="progressValue">0%</span>
                     </div>
                 </div>
             </section>
 
             <section class="panel">
                 <div class="panel-head">
-                    <h2><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>代码与步骤</h2>
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>步骤与代码</h2>
                     <span class="panel-hint">点击步骤可定位代码行</span>
                     <div class="code-actions">
                         <button type="button" class="btn btn-sm" data-action="copy-code">
@@ -314,12 +316,12 @@
                     <h2><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>驱动模块</h2>
                 </div>
                 <ul class="module-list">
-                    <li class="module-item"><span class="module-code">GT</span><span class="module-name">路口直行</span><span class="module-args">路口数 · 速度 · 预转</span></li>
-                    <li class="module-item"><span class="module-code">ST</span><span class="module-name">路口停止</span><span class="module-args">路口数 · 速度</span></li>
-                    <li class="module-item"><span class="module-code">RT</span><span class="module-name">路口右转</span><span class="module-args">路口数 · 速度 · 预转 · 转弯</span></li>
-                    <li class="module-item"><span class="module-code">LT</span><span class="module-name">路口左转</span><span class="module-args">路口数 · 速度 · 预转 · 转弯</span></li>
-                    <li class="module-item"><span class="module-code">OR</span><span class="module-name">原地右转</span><span class="module-args">路口数 · 速度 · 转弯</span></li>
-                    <li class="module-item"><span class="module-code">OL</span><span class="module-name">原地左转</span><span class="module-args">路口数 · 速度 · 转弯</span></li>
+                    <li class="module-item"><span class="module-code">GT</span><span class="module-text"><span class="module-name">路口直行</span><span class="module-args">路口数 · 速度 · 预转</span></span></li>
+                    <li class="module-item"><span class="module-code">ST</span><span class="module-text"><span class="module-name">路口停止</span><span class="module-args">路口数 · 速度</span></span></li>
+                    <li class="module-item"><span class="module-code">RT</span><span class="module-text"><span class="module-name">路口右转</span><span class="module-args">路口数 · 速度 · 预转 · 转弯</span></span></li>
+                    <li class="module-item"><span class="module-code">LT</span><span class="module-text"><span class="module-name">路口左转</span><span class="module-args">路口数 · 速度 · 预转 · 转弯</span></span></li>
+                    <li class="module-item"><span class="module-code">OR</span><span class="module-text"><span class="module-name">原地右转</span><span class="module-args">路口数 · 速度 · 转弯</span></span></li>
+                    <li class="module-item"><span class="module-code">OL</span><span class="module-text"><span class="module-name">原地左转</span><span class="module-args">路口数 · 速度 · 转弯</span></span></li>
                 </ul>
             </section>
         </aside>
