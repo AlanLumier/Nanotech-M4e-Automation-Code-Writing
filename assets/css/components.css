@@ -293,10 +293,10 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
     padding: 11px 12px 12px;
     border-radius: 12px;
     border-color: var(--line-strong);
-    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.45), 0 2px 6px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 0 0 2px var(--toast-accent), 0 0 14px 2px var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
     animation:
         toast-soft 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
-        toast-glow 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.02s 1;
+        toast-breathe 2.8s ease-in-out infinite;
 }
 
 .toast-success { --toast-accent: var(--start); border-color: rgba(15, 159, 110, 0.3); }
@@ -315,16 +315,13 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
     to { opacity: 1; transform: none; }
 }
 
-/* 出现瞬间沿边缘亮一圈同色光，再淡出 */
-@keyframes toast-glow {
-    0% {
-        box-shadow: 0 0 0 0 var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
+/* 常亮 + 呼吸：提示条存在期间一直发光 */
+@keyframes toast-breathe {
+    0%, 100% {
+        box-shadow: 0 0 0 2px var(--toast-accent), 0 0 14px 2px var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
     }
-    32% {
-        box-shadow: 0 0 0 3px var(--toast-accent), 0 0 20px 4px var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
-    }
-    100% {
-        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0), 0 0 20px 4px rgba(0, 0, 0, 0), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
+    50% {
+        box-shadow: 0 0 0 3px var(--toast-accent), 0 0 22px 6px var(--toast-accent), 0 12px 28px -16px rgba(15, 23, 42, 0.45);
     }
 }
 
@@ -393,6 +390,41 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
 }
 
 .guide-card { width: 480px; }
+
+/* 引导完成弹窗：大号线性图标 */
+.done-card { width: 400px; }
+
+.done-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 28px 26px 8px;
+}
+
+.done-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.done-icon .icon { width: 36px; height: 36px; stroke-width: 1.8; }
+
+.done-body h2 { font-size: 17px; letter-spacing: 0.01em; }
+
+.done-text {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ink-3);
+}
+
+.done-card .modal-foot { justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {
     .modal-card { animation: none; }

@@ -212,6 +212,7 @@ function makeSandbox(pageHtml) {
         },
         innerWidth: 1280,
         innerHeight: 900,
+        location: { href: '' },
         Blob: class Blob { constructor(parts, opts) { this.parts = parts; this.type = opts && opts.type; } },
         URL: { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
         FileReader: class FileReader {
@@ -269,8 +270,54 @@ try {
     tourM4E.onboarding.finish(true);
     if (tourM4E.onboarding.hasSeen() && !tourM4E.onboarding.isActive()) pass('结束引导后写入标记并退出');
     else fail('结束引导后的状态异常');
+    if (!tourEnv.elements.doneModal.classList.contains('is-open')) pass('跳过引导不弹完成提示');
+    else fail('跳过引导却弹出了完成提示');
+
+    tourM4E.onboarding.start();
+    tourM4E.onboarding.finish(true, { completed: true });
+    if (tourEnv.elements.doneModal.classList.contains('is-open')) pass('引导完成弹出大图标完成提示');
+    else fail('引导完成未弹出完成提示');
+
+    const closeDoneBtn = makeElement('button');
+    closeDoneBtn.dataset.action = 'close-done';
+    tourEnv.handlers.click({ target: closeDoneBtn, clientX: 2, clientY: 2 });
+    if (!tourEnv.elements.doneModal.classList.contains('is-open')) pass('完成提示可关闭');
+    else fail('完成提示无法关闭');
 } catch (err) {
     fail('引导启动分支异常：' + err.message);
+}
+
+// 方案页「立即开始引导」：写入一次性标记并跳回编辑器
+try {
+    const forceEnv = makeSandbox();
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, forceEnv.sandbox, { filename: rel });
+    });
+    // 该页面没有引导按钮时直接调用模块能力，验证标记语义
+    const forceM4E = forceEnv.sandbox.M4E;
+    forceM4E.onboarding.markForceStart();
+    if (forceM4E.onboarding.consumeForceStart()) pass('「立即开始」标记可写入并被消费');
+    else fail('「立即开始」标记异常');
+} catch (err) {
+    fail('立即开始标记异常：' + err.message);
+}
+
+// 带「立即开始」标记打开编辑器：直接进入引导，不弹询问框
+try {
+    const autoEnv = makeSandbox();
+    autoEnv.sandbox.localStorage.setItem('m4e.onboarding.force.v1', '1');
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, autoEnv.sandbox, { filename: rel });
+    });
+    if (autoEnv.sandbox.M4E.onboarding.isActive()) pass('带标记打开编辑器直接进入引导');
+    else fail('带标记打开编辑器未进入引导');
+    if (!autoEnv.elements.guideModal.classList.contains('is-open')) pass('立即开始时不弹询问框');
+    else fail('立即开始时仍弹询问框');
+    if (!autoEnv.sandbox.localStorage.getItem('m4e.onboarding.force.v1')) pass('立即开始标记已消费');
+    else fail('立即开始标记未消费');
+    autoEnv.sandbox.M4E.onboarding.finish(true);
+} catch (err) {
+    fail('立即开始分支异常：' + err.message);
 }
 
 // 方案页重置后：跳回编辑器不弹，刷新后才重新询问
@@ -499,6 +546,12 @@ try {
     else fail('方案页未能重置新手引导');
     if (moreEnv.sandbox.localStorage.getItem('m4e.onboarding.resetAt')) pass('方案页重置后写入刷新标记');
     else fail('方案页重置未写入刷新标记');
+
+    clickMore('start-guide-now');
+    if (moreEnv.sandbox.localStorage.getItem('m4e.onboarding.force.v1') === '1') pass('方案页「立即开始」写入跳转标记');
+    else fail('方案页「立即开始」未写入跳转标记');
+    if (moreEnv.sandbox.location.href === 'index.html') pass('方案页「立即开始」跳回编辑器');
+    else fail('方案页「立即开始」未跳转');
     if (moreEnv.errors.length === 0) pass('方案页无 console.error 输出');
     else fail('方案页存在 console.error：' + moreEnv.errors.join(' | '));
 } catch (err) {
@@ -537,7 +590,7 @@ function cssIssues(cssFiles) {
         missingVars: [...new Set(missingVars)],
         modalClipped: /\.modal-card\s*\{[^}]*overflow:\s*hidden/.test(css),
         hasRing: /@keyframes\s+card-ring/.test(css) && /\.modal-card::after\s*\{/.test(css),
-        hasToastGlow: /@keyframes\s+toast-glow/.test(css) && /animation:\s*[^;]*toast-glow/.test(css),
+        hasToastGlow: /@keyframes\s+toast-breathe/.test(css) && /animation:\s*[^;]*toast-breathe\s+[^;]*infinite/.test(css),
         toastTopLine: /\.toast::before\s*\{/.test(css)
     };
 }

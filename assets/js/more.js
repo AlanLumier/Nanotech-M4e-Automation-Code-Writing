@@ -78,6 +78,15 @@
             refreshOnboarding();
             M4E.toast.show('已重置，请刷新编辑器页面（F5），刷新后会重新询问是否进入引导', 'success', 5200);
         },
+        'start-guide-now': () => {
+            M4E.onboarding.resetSeen();
+            M4E.onboarding.markForceStart();
+            if (global.location) {
+                global.location.href = 'index.html';
+            } else {
+                M4E.toast.show('请回到编辑器页面继续', 'info');
+            }
+        },
         'toggle-theme': (event) => M4E.theme.toggle({ x: event.clientX, y: event.clientY })
     };
 

@@ -5,6 +5,7 @@
 
     const KEY = 'm4e.onboarded.v1';
     const RESET_KEY = 'm4e.onboarding.resetAt';
+    const FORCE_KEY = 'm4e.onboarding.force.v1';
 
     const STEPS = [
         {
@@ -121,6 +122,26 @@
         }
     }
 
+    // 方案页「立即开始」：写一个一次性标记，编辑器打开时直接进入引导
+    function markForceStart() {
+        try {
+            global.localStorage.setItem(FORCE_KEY, '1');
+        } catch (err) {
+            // 忽略
+        }
+    }
+
+    function consumeForceStart() {
+        try {
+            const value = global.localStorage.getItem(FORCE_KEY);
+            if (!value) return false;
+            global.localStorage.removeItem(FORCE_KEY);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
     function reducedMotion() {
         return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
@@ -146,9 +167,19 @@
         }
     }
 
-    function finish(seen) {
+    function showDone() {
+        const modal = document.getElementById('doneModal');
+        if (modal) modal.classList.add('is-open');
+    }
+
+    function finish(seen, options) {
+        const completed = !!(options && options.completed);
         if (seen) markSeen();
         close();
+        if (completed) {
+            showDone();
+            return;
+        }
         if (M4E.toast) M4E.toast.show('引导已结束，需要时可在「方案与文档」页重新开启', 'info', 3600);
     }
 
@@ -275,7 +306,7 @@
         const next = session.index + delta;
         if (next < 0) return;
         if (next >= session.steps.length) {
-            finish(true);
+            finish(true, { completed: true });
             return;
         }
         session.index = next;
@@ -399,6 +430,8 @@
         markResetPending,
         hasResetPending,
         clearResetPending,
+        markForceStart,
+        consumeForceStart,
         start,
         isActive,
         finish

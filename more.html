@@ -112,10 +112,13 @@
             <h2><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>新手引导</h2>
             <span class="panel-hint" id="onboardingStatus">—</span>
         </div>
-        <p class="more-note">首次打开编辑器会先问一句是否要看引导（参数 → 选点 → 规划 → 指标 → 步骤与代码 → 播放 → 本页入口）。重置后需要回到编辑器页面按 F5 刷新，刷新后才会重新询问。</p>
+        <p class="more-note">首次打开编辑器会先问一句是否要看引导（参数 → 选点 → 规划 → 指标 → 步骤与代码 → 播放 → 本页入口）。重置后需要回到编辑器按 F5 刷新；想马上看，用「立即开始」直接跳回编辑器进入引导。</p>
         <div class="panel-actions">
-            <button type="button" class="btn btn-primary" data-action="restart-onboarding">
-                <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>重新开启引导
+            <button type="button" class="btn" data-action="restart-onboarding">
+                <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>重置（刷新后生效）
+            </button>
+            <button type="button" class="btn btn-primary" data-action="start-guide-now">
+                <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>立即开始引导
             </button>
         </div>
     </section>

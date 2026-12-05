@@ -477,6 +477,9 @@
             toast.show('随时可在「方案与文档」页重新开启引导', 'info', 3800);
             $('noticeModal').classList.add('is-open');
         },
+        'close-done': () => {
+            $('doneModal').classList.remove('is-open');
+        },
         'close-notice': closeNotice
     };
 
@@ -549,7 +552,10 @@
         // 首次进入先弹询问框；方案页重置后只有刷新才重新询问
         const onboarding = M4E.onboarding;
         const pendingReset = onboarding && onboarding.hasResetPending();
+        const forceStart = onboarding && onboarding.consumeForceStart();
         let needsIntro = onboarding && !onboarding.hasSeen();
+
+        if (forceStart) needsIntro = false;
 
         if (pendingReset) {
             if (navigationType() === 'reload') {
@@ -563,9 +569,11 @@
         if (needsIntro) {
             $('guideModal').classList.add('is-open');
             if (document.body) document.body.classList.add('is-first-run');
-        } else if (!pendingReset) {
+        } else if (!pendingReset && !forceStart) {
             $('noticeModal').classList.add('is-open');
         }
+
+        if (forceStart) onboarding.start();
         updateProgress();
 
         // 方案页导入的方案会排在这里，编辑器打开时自动消费
