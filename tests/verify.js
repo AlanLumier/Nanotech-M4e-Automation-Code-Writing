@@ -1,70 +1,96 @@
-// 回归测试：代码生成结果与基线一致 + 页面脚本在 DOM 桩中的初始化与交互
-// 运行方式：node tests/verify.js
+// 回归测试：
+// 1) 代码生成与基线逐字比对（默认选项）
+// 2) 在 DOM 桩中加载全部分模块脚本，校验初始化、规划、选项、主题、方案导入等链路
+// 运行：node tests/verify.js
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const pagePath = path.join(root, '纳英特M4e代码编写系统V2.9Pro.html');
-const goldenPath = path.join(__dirname, 'golden-codegen.json');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const golden = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden-codegen.json'), 'utf8'));
 
 const problems = [];
-const pass = (message) => console.log('PASS  ' + message);
-const fail = (message) => { problems.push(message); console.log('FAIL  ' + message); };
+const pass = (m) => console.log('PASS  ' + m);
+const fail = (m) => { problems.push(m); console.log('FAIL  ' + m); };
 
-const html = fs.readFileSync(pagePath, 'utf8');
-const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
+const SCRIPT_ORDER = [
+    'assets/js/core/utils.js',
+    'assets/js/core/state.js',
+    'assets/js/core/toast.js',
+    'assets/js/core/settings.js',
+    'assets/js/core/theme.js',
+    'assets/js/planner.js',
+    'assets/js/codegen.js',
+    'assets/js/grid.js',
+    'assets/js/code-view.js',
+    'assets/js/animation.js',
+    'assets/js/export.js',
+    'assets/js/samples.js',
+    'assets/js/app.js'
+];
 
-function extractGenerateCode(source) {
-    const lines = source.split(/\r?\n/);
-    let start = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (/function generateCode\(path\)\s*\{/.test(lines[i])) { start = i; break; }
-    }
-    if (start < 0) return null;
-    let end = start;
-    for (let i = start + 1; i < lines.length; i++) {
-        if (lines[i].trim().startsWith('// ---------- 动画 ----------')) { end = i - 1; break; }
-    }
-    while (end > start && lines[end].trim() === '') end--;
-    return lines.slice(start, end + 1).join('\n');
-}
+const sources = SCRIPT_ORDER.map((rel) => ({ rel, code: fs.readFileSync(path.join(root, rel), 'utf8') }));
 
-function compile(fnText) {
-    const body = fnText.slice(fnText.indexOf('{') + 1, fnText.lastIndexOf('}'));
-    return new Function('path', 'document', 'start', 'end', 'waypoints', 'rows', 'cols', 'preTime', 'turnTime', body);
-}
-
-function codegen(fn, scenario) {
-    const nodes = {};
-    const doc = {
-        getElementById(id) {
-            if (!nodes[id]) nodes[id] = { value: scenario.inputs[id], textContent: '' };
-            return nodes[id];
-        }
-    };
-    fn(scenario.path, doc, scenario.start, scenario.end, scenario.waypoints, scenario.rows, scenario.cols,
-        (s) => Math.round(500 * 60 / s), (s) => Math.round(300 * 60 / s));
-    return nodes['codeOutput'].textContent;
-}
-
-const fnText = extractGenerateCode(html);
-if (!fnText) {
-    fail('未找到 generateCode 实现');
-} else {
-    const generated = compile(fnText);
-    golden.forEach((scenario) => {
-        const actual = codegen(generated, scenario);
-        if (actual === scenario.code) pass('代码生成与基线一致：' + scenario.name);
-        else fail('代码生成偏离基线：' + scenario.name);
+// ---------- 1. 代码生成基线 ----------
+function makeCodegenSandbox() {
+    const sandbox = { console };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    ['assets/js/core/utils.js', 'assets/js/planner.js', 'assets/js/codegen.js'].forEach((rel) => {
+        vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), sandbox, { filename: rel });
     });
+    return sandbox;
 }
 
-// ---------- DOM 桩 ----------
+try {
+    const cg = makeCodegenSandbox();
+    golden.forEach((scenario) => {
+        const input = scenario.inputs;
+        const ctx = {
+            path: scenario.path.map((p) => p.slice()),
+            start: scenario.start,
+            end: scenario.end,
+            waypoints: scenario.waypoints,
+            rows: scenario.rows,
+            cols: scenario.cols,
+            speed: parseInt(input.robotSpeed, 10),
+            hd0: input.hd0, hd1: input.hd1, hd2: input.hd2,
+            motorPort2: input.motorPort2,
+            motorPort3: input.motorPort3,
+            initDir: parseInt(input.initialDirection, 10),
+            options: { lcd: true, beep: true, sprint: true, estimate: true }
+        };
+        const result = cg.M4E.codegen.generate(ctx);
+        if (result.code === scenario.code) pass('代码生成与基线一致：' + scenario.name);
+        else fail('代码生成偏离基线：' + scenario.name);
+
+        const stripped = cg.M4E.codegen.generate(Object.assign({}, ctx, {
+            options: { lcd: false, beep: false, sprint: false, estimate: false }
+        })).code;
+        if (!/Beep\(\)/.test(stripped) && !/Printf\(LCD/.test(stripped)) {
+            pass('关闭选项后不再输出 LCD / 蜂鸣：' + scenario.name);
+        } else {
+            fail('关闭选项后仍有 LCD 或蜂鸣输出：' + scenario.name);
+        }
+    });
+} catch (err) {
+    fail('代码生成模块加载失败：' + err.message);
+}
+
+// ---------- 2. DOM 桩 ----------
 function makeElement(tag) {
-    return {
-        tag, id: '', value: '', textContent: '', innerHTML: '', disabled: false,
-        dataset: {}, children: [],
+    const el = {
+        tag,
+        id: '',
+        value: '',
+        checked: false,
+        disabled: false,
+        files: [],
+        _text: '',
+        _html: '',
+        dataset: {},
+        children: [],
         style: { setProperty() {}, removeProperty() {} },
         classList: {
             _s: new Set(),
@@ -80,131 +106,221 @@ function makeElement(tag) {
         appendChild(child) { this.children.push(child); return child; },
         append(...nodes) { nodes.forEach((n) => this.children.push(n)); },
         remove() {},
-        setAttribute() {},
-        getAttribute() { return null; },
-        querySelectorAll() { return []; },
-        querySelector() { return null; },
-        closest(selector) { return String(selector).startsWith('[data-action]') && this.dataset.action ? this : null; },
+        setAttribute(name, value) { this[name] = value; },
+        getAttribute(name) { return this[name] === undefined ? null : this[name]; },
         addEventListener(type, handler) { (this._events || (this._events = {}))[type] = handler; },
-        focus() {}, select() {}, blur() {}
+        click() {
+            this._clicked = (this._clicked || 0) + 1;
+            if (this._events && this._events.click) this._events.click();
+        },
+        focus() {},
+        select() {},
+        blur() {},
+        scrollIntoView() {},
+        closest(selector) { return String(selector).startsWith('[data-action]') && this.dataset.action ? this : null; },
+        querySelectorAll(selector) {
+            if (selector === '.toast') return this.children.filter((c) => c.classList && c.classList.contains('toast'));
+            return [];
+        },
+        querySelector(selector) {
+            if (selector === '.toast-content') {
+                return this.children.find((c) => c.classList && c.classList.contains('toast-content')) || null;
+            }
+            return null;
+        }
     };
+    Object.defineProperty(el, 'textContent', {
+        get() {
+            if (this.children.length) return this.children.map((c) => c.textContent).join('');
+            return this._text;
+        },
+        set(v) { this._text = String(v); this.children.length = 0; }
+    });
+    Object.defineProperty(el, 'innerHTML', {
+        get() { return this._html; },
+        set(v) { this._html = String(v); }
+    });
+    return el;
 }
 
-const elements = {};
-[...html.matchAll(/id="([^"]+)"/g)].forEach((m) => {
-    const el = makeElement('stub');
-    el.id = m[1];
-    elements[m[1]] = el;
-});
+function makeSandbox() {
+    const elements = {};
+    [...html.matchAll(/id="([^"]+)"/g)].forEach((m) => {
+        const el = makeElement('stub');
+        el.id = m[1];
+        elements[m[1]] = el;
+    });
+    ['optLcd', 'optBeep', 'optSprint', 'optEstimate'].forEach((id) => {
+        if (elements[id]) elements[id].checked = true;
+    });
 
-const defaults = {
-    rows: '7', cols: '7', robotSpeed: '60', hd0: '545', hd1: '665', hd2: '450',
-    calcValue1: '0', calcValue2: '0', motorPort2: '2', motorPort3: '3',
-    initialDirection: '0', animSpeed: '1.4'
-};
-Object.keys(defaults).forEach((id) => { if (elements[id]) elements[id].value = defaults[id]; });
+    const modeButtons = ['start', 'end', 'waypoint'].map((mode) => {
+        const btn = makeElement('button');
+        btn.dataset.mode = mode;
+        btn.dataset.action = 'mode-' + mode;
+        return btn;
+    });
 
-const modeButtons = ['start', 'end', 'waypoint'].map((mode) => {
-    const btn = makeElement('button');
-    btn.dataset.mode = mode;
-    btn.dataset.action = 'mode-' + mode;
-    return btn;
-});
+    const store = new Map();
+    const handlers = {};
+    const downloads = [];
+    const errors = [];
+    const themeUse = makeElement('use');
 
-const actionButtons = {};
-['clear-all', 'plan-route', 'play', 'pause', 'reset-animation', 'toggle-robot',
- 'calculate', 'insert-result', 'copy-code', 'close-notice', 'generate-grid'].forEach((action) => {
+    const document = {
+        readyState: 'complete',
+        documentElement: makeElement('html'),
+        body: makeElement('body'),
+        activeElement: null,
+        getElementById: (id) => elements[id] || null,
+        createElement: (tag) => {
+            const el = makeElement(tag);
+            if (tag === 'a') downloads.push(el);
+            return el;
+        },
+        createTextNode: (text) => ({ textContent: String(text) }),
+        querySelector: (sel) => (sel === '#themeToggle use' ? themeUse : null),
+        querySelectorAll: (sel) => (sel === '[data-mode]' ? modeButtons : []),
+        addEventListener: (type, handler) => { handlers[type] = handler; }
+    };
+
+    const sandbox = {
+        document,
+        navigator: {},
+        console: { log: () => {}, warn: () => {}, error: (...args) => errors.push(args.join(' ')) },
+        setTimeout: () => 0,
+        clearTimeout: () => {},
+        requestAnimationFrame: () => 1,
+        cancelAnimationFrame: () => {},
+        matchMedia: () => ({ matches: false }),
+        localStorage: {
+            getItem: (k) => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: (k) => store.delete(k)
+        },
+        innerWidth: 1280,
+        innerHeight: 900,
+        Blob: class Blob { constructor(parts, opts) { this.parts = parts; this.type = opts && opts.type; } },
+        URL: { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
+        FileReader: class FileReader {
+            readAsText() {}
+        }
+    };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    return { sandbox, elements, modeButtons, handlers, downloads, errors, store };
+}
+
+const env = makeSandbox();
+try {
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, env.sandbox, { filename: rel });
+    });
+    pass('全部脚本按顺序加载并完成初始化');
+} catch (err) {
+    fail('脚本初始化异常：' + err.message + ' @ ' + (err.stack || '').split('\n')[1]);
+}
+
+const M4E = env.sandbox.M4E;
+const clickAction = (action, extra) => {
     const btn = makeElement('button');
     btn.dataset.action = action;
-    actionButtons[action] = btn;
-});
-
-let clickHandler = null;
-const consoleErrors = [];
-
-const sandbox = {
-    document: {
-        getElementById: (id) => elements[id] || null,
-        createElement: (tag) => makeElement(tag),
-        querySelectorAll: (selector) => (selector === '[data-mode]' ? modeButtons : []),
-        querySelector: () => null,
-        addEventListener: (type, handler) => { if (type === 'click') clickHandler = handler; },
-        body: makeElement('body')
-    },
-    window: { isSecureContext: false },
-    navigator: {},
-    requestAnimationFrame: (cb) => { cb(); return 1; },
-    cancelAnimationFrame: () => {},
-    setTimeout: () => 0,
-    clearTimeout: () => {},
-    console: {
-        log: () => {},
-        warn: () => {},
-        error: (...args) => consoleErrors.push(args.join(' '))
-    }
+    env.handlers.click(Object.assign({ target: btn, clientX: 10, clientY: 10 }, extra || {}));
 };
 
-const scriptText = (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1];
-if (!scriptText) {
-    fail('未找到页面内联脚本');
+if (!M4E || !M4E.app) {
+    fail('未暴露 M4E.app 命名空间');
 } else {
-    try {
-        vm.runInNewContext(scriptText, sandbox, { filename: 'm4e-page.js', timeout: 5000 });
-        pass('页面脚本初始化无异常');
-    } catch (err) {
-        fail('页面脚本初始化异常：' + err.message);
-    }
-}
+    const state = M4E.state;
+    if (env.elements.grid.children.length > 0) pass('初始化生成场地节点 ' + env.elements.grid.children.length + ' 个');
+    else fail('初始化未生成场地节点');
 
-if (elements.grid && elements.grid.children.length > 0) pass('初始化生成场地节点 ' + elements.grid.children.length + ' 个');
-else fail('初始化未生成场地节点');
+    if (env.elements.codeOutput.textContent === '// 请先规划路线') pass('代码区初始占位正确');
+    else fail('代码区初始占位异常');
 
-if (elements.codeOutput && elements.codeOutput.textContent === '// 请先规划路线') pass('代码区初始占位正确');
-else fail('代码区初始占位异常');
+    if (env.elements.noticeModal.classList.contains('is-open')) pass('用前须知弹窗默认开启');
+    else fail('用前须知弹窗未开启');
 
-if (elements.noticeModal && elements.noticeModal.classList.contains('is-open')) pass('用前须知弹窗默认开启');
-else fail('用前须知弹窗未开启');
+    // 选点：起点 (1,1) → 终点 (5,5)
+    const pick = (row, col) => {
+        const node = env.elements.grid.children.find((c) => c.dataset && String(c.dataset.row) === String(row) && String(c.dataset.col) === String(col));
+        if (!node || !node._events || !node._events.click) return false;
+        node._events.click();
+        return true;
+    };
 
-function clickAction(action) {
-    const button = actionButtons[action] || modeButtons.find((btn) => btn.dataset.action === action);
-    if (!button) { fail('找不到动作按钮：' + action); return; }
-    clickHandler({ target: button });
-}
-
-function clickIntersection(row, col) {
-    const node = elements.grid.children.find(
-        (el) => el.dataset && String(el.dataset.row) === String(row) && String(el.dataset.col) === String(col)
-    );
-    if (!node || !node._events || !node._events.click) return false;
-    node._events.click();
-    return true;
-}
-
-try {
     clickAction('mode-start');
-    clickIntersection(3, 3);
+    pick(1, 1);
     clickAction('mode-end');
-    clickIntersection(5, 5);
+    pick(5, 5);
     clickAction('plan-route');
 
-    const code = elements.codeOutput.textContent;
-    if (code.includes('#include "System.h"') && code.includes('GT(') && code.includes('ST(1, 60)')) {
-        pass('起点 / 终点 / 规划路线 交互链路可用');
+    const code = env.elements.codeOutput.textContent;
+    if (code.includes('#include "System.h"') && code.includes('GT(1, 60, 500)') && code.includes('ST(1, 60)')) {
+        pass('起点 / 终点 / 规划路线 生成代码');
     } else {
-        fail('交互链路未生成预期代码');
+        fail('规划未生成预期代码');
     }
 
-    if (elements.stepValue.textContent === 4 && elements.turnValue.textContent === 3) {
-        pass('统计指标更新正确（步数 4 / 转弯 3）');
+    // 初始朝上，先向下（180°）再向右（90°）：转向 2 次
+    if (env.elements.stepValue.textContent === '8' && env.elements.turnValue.textContent === '2') {
+        pass('指标正确（步数 8 / 转向 2）');
     } else {
-        fail('统计指标异常：步数=' + elements.stepValue.textContent + ' 转弯=' + elements.turnValue.textContent);
+        fail('指标异常：步数=' + env.elements.stepValue.textContent + ' 转向=' + env.elements.turnValue.textContent);
     }
-} catch (err) {
-    fail('交互链路异常：' + err.message);
+
+    const estimated = (code.match(/预估耗时: ([\d.-]+) 秒/) || [])[1];
+    if (estimated && env.elements.estimateValue.textContent === estimated + ' 秒') {
+        pass('预估耗时与代码内数值一致（' + estimated + ' 秒）');
+    } else {
+        fail('预估耗时不一致：界面=' + env.elements.estimateValue.textContent + ' 代码=' + estimated);
+    }
+
+    if (state.steps.length === 9 && env.elements.stepList.children.length === 9) {
+        pass('步骤清单生成 9 条（8 段运动 + 停止）');
+    } else {
+        fail('步骤清单异常：steps=' + state.steps.length + ' 行=' + env.elements.stepList.children.length);
+    }
+
+    // 关闭蜂鸣选项后重新生成
+    env.elements.optBeep.checked = false;
+    env.elements.optBeep._events.change();
+    if (!/Beep\(\)/.test(env.elements.codeOutput.textContent)) pass('关闭「蜂鸣提示」后代码不再含 Beep()');
+    else fail('关闭蜂鸣后代码仍含 Beep()');
+
+    // Esc 退出选点
+    clickAction('mode-waypoint');
+    env.handlers.keydown({ key: 'Escape' });
+    if (state.mode === null) pass('Esc 退出选点模式');
+    else fail('Esc 未退出选点模式');
+
+    // 主题切换（无 View Transitions 时直接切换）
+    M4E.theme.toggle({ x: 20, y: 20 });
+    if (env.sandbox.document.documentElement.dataset.theme === 'dark') pass('深浅色切换生效');
+    else fail('深浅色切换未生效');
+
+    // 导出 .c
+    clickAction('export-code');
+    const lastDownload = env.downloads[env.downloads.length - 1];
+    if (lastDownload && lastDownload.download === 'm4e_main.c' && lastDownload._clicked) pass('导出 .c 触发下载');
+    else fail('导出 .c 未触发下载');
+
+    // 方案快照与导入
+    const plan = M4E.app.buildPlan();
+    if (plan.app === 'nanotech-m4e-code-writer' && plan.points && plan.points.start) pass('方案快照结构正确');
+    else fail('方案快照结构异常');
+
+    const roundTrip = M4E.exporter.parsePlan(JSON.stringify(plan));
+    M4E.app.applyPlan(roundTrip);
+    if (state.start && state.path.length > 0 && env.elements.codeOutput.textContent.includes('#include "System.h"')) {
+        pass('方案 JSON 往返后重新规划成功');
+    } else {
+        fail('方案 JSON 往返失败');
+    }
+
+    if (env.errors.length === 0) pass('无 console.error 输出');
+    else fail('存在 console.error：' + env.errors.join(' | '));
 }
-
-if (consoleErrors.length === 0) pass('无 console.error 输出');
-else fail('存在 console.error：' + consoleErrors.join(' | '));
 
 console.log('');
 console.log(problems.length === 0 ? 'RESULT: ALL PASS' : 'RESULT: ' + problems.length + ' FAILED');
