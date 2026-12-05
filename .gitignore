@@ -1,0 +1,8 @@
+# 操作系统生成的杂项文件
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 临时与日志文件
+*.tmp
+*.log
