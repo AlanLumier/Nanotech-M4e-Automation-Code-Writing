@@ -13,6 +13,7 @@ assets/css/tokens.css           设计变量：亮色 / 暗色两套配色、圆
 assets/css/base.css             基础层：重置、排版、图标、按钮、表单控件
 assets/css/app.css              组件层：顶栏、栅格、画布、指标、代码、提示与响应式
 assets/css/components.css       新增控件：开关、步骤清单、进度条、主题覆盖
+assets/css/layout.css           布局层：顶栏与内容对齐、主栅格、输出分栏、响应式
 assets/js/core/utils.js         DOM 取值、耗时换算、方向判定
 assets/js/core/state.js         全局状态：点位、路径、步骤、动画、生成选项
 assets/js/core/toast.js         轻提示（同一句文案只保留一条）
