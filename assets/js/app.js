@@ -25,6 +25,28 @@
         }
     }
 
+    const NOTICE_HIDDEN_KEY = 'm4e.notice.hidden.v1';
+    const NOTICE_OPEN_KEY = 'm4e.notice.open.v1';
+
+    function readFlag(key, consume) {
+        try {
+            const value = global.localStorage.getItem(key);
+            if (consume && value) global.localStorage.removeItem(key);
+            return !!value;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function writeFlag(key, on) {
+        try {
+            if (on) global.localStorage.setItem(key, '1');
+            else global.localStorage.removeItem(key);
+        } catch (err) {
+            // 存储不可用时忽略
+        }
+    }
+
     function readOptions() {
         const options = {};
         Object.keys(OPTION_IDS).forEach((id) => {
@@ -419,6 +441,8 @@
 
     // ---------- 事件 ----------
     function closeNotice() {
+        const box = $('noticeDontShow');
+        writeFlag(NOTICE_HIDDEN_KEY, !!(box && box.checked));
         $('noticeModal').classList.remove('is-open');
     }
 
@@ -553,6 +577,8 @@
         const onboarding = M4E.onboarding;
         const pendingReset = onboarding && onboarding.hasResetPending();
         const forceStart = onboarding && onboarding.consumeForceStart();
+        const noticeOpen = readFlag(NOTICE_OPEN_KEY, true);
+        const noticeHidden = readFlag(NOTICE_HIDDEN_KEY, false);
         let needsIntro = onboarding && !onboarding.hasSeen();
 
         if (forceStart) needsIntro = false;
@@ -569,7 +595,9 @@
         if (needsIntro) {
             $('guideModal').classList.add('is-open');
             if (document.body) document.body.classList.add('is-first-run');
-        } else if (!pendingReset && !forceStart) {
+        } else if (noticeOpen || (!pendingReset && !forceStart && !noticeHidden)) {
+            const box = $('noticeDontShow');
+            if (box) box.checked = noticeHidden;
             $('noticeModal').classList.add('is-open');
         }
 

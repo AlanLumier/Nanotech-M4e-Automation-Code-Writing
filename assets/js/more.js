@@ -87,7 +87,15 @@
                 M4E.toast.show('请回到编辑器页面继续', 'info');
             }
         },
-        'toggle-theme': (event) => M4E.theme.toggle({ x: event.clientX, y: event.clientY })
+        'toggle-theme': (event) => M4E.theme.toggle({ x: event.clientX, y: event.clientY }),
+        'open-notice': () => {
+            try {
+                global.localStorage.setItem('m4e.notice.open.v1', '1');
+            } catch (err) {
+                // 存储不可用时跳过去也让编辑器走默认逻辑
+            }
+            if (global.location) global.location.href = 'index.html';
+        }
     };
 
     function bind() {

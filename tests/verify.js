@@ -255,8 +255,46 @@ try {
     else fail('引导已完成时入口仍高亮');
     if (!seenEnv.elements.guideModal.classList.contains('is-open')) pass('引导已完成时不再弹询问框');
     else fail('引导已完成时仍弹询问框');
+
+    // 勾选「不再提醒」后关闭
+    seenEnv.elements.noticeDontShow.checked = true;
+    const closeNoticeBtn = makeElement('button');
+    closeNoticeBtn.dataset.action = 'close-notice';
+    seenEnv.handlers.click({ target: closeNoticeBtn });
+    if (seenEnv.sandbox.localStorage.getItem('m4e.notice.hidden.v1') === '1'
+        && !seenEnv.elements.noticeModal.classList.contains('is-open')) {
+        pass('勾选「不再提醒」后记录并关闭');
+    } else {
+        fail('「不再提醒」未生效');
+    }
 } catch (err) {
     fail('引导完成分支异常：' + err.message);
+}
+
+// 更新预览：不再提醒 / 方案页入口重新打开
+try {
+    const quietEnv = makeSandbox();
+    quietEnv.sandbox.localStorage.setItem('m4e.onboarded.v1', '1');
+    quietEnv.sandbox.localStorage.setItem('m4e.notice.hidden.v1', '1');
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, quietEnv.sandbox, { filename: rel });
+    });
+    if (!quietEnv.elements.noticeModal.classList.contains('is-open')) pass('勾选后再次打开不再弹更新预览');
+    else fail('勾选后仍弹更新预览');
+
+    const reopenEnv = makeSandbox();
+    reopenEnv.sandbox.localStorage.setItem('m4e.onboarded.v1', '1');
+    reopenEnv.sandbox.localStorage.setItem('m4e.notice.hidden.v1', '1');
+    reopenEnv.sandbox.localStorage.setItem('m4e.notice.open.v1', '1');
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, reopenEnv.sandbox, { filename: rel });
+    });
+    if (reopenEnv.elements.noticeModal.classList.contains('is-open')) pass('方案页入口可重新打开更新预览');
+    else fail('方案页入口未能打开更新预览');
+    if (reopenEnv.elements.noticeDontShow.checked) pass('重新打开时保留「不再提醒」勾选状态');
+    else fail('重新打开时未保留勾选状态');
+} catch (err) {
+    fail('更新预览开关分支异常：' + err.message);
 }
 
 // 选择「开始引导」应真正进入引导流程
@@ -405,6 +443,11 @@ if (!M4E || !M4E.app) {
 
     if (env.elements.guideModal.classList.contains('is-open')) pass('首次进入弹出引导询问框');
     else fail('首次进入未弹出引导询问框');
+
+    const drawIdx = html.indexOf('id="optDraw"');
+    const codeOptIdx = html.indexOf('代码生成选项');
+    if (drawIdx > 0 && codeOptIdx > 0 && drawIdx < codeOptIdx) pass('绘制开关位于路径规划区，不在代码生成选项里');
+    else fail('绘制开关位置不正确');
     if (env.elements.noticeModal.classList.contains('is-open')) fail('询问框出现时不应叠加更新弹窗');
     else pass('询问框出现时不叠加更新弹窗');
 
@@ -613,6 +656,13 @@ try {
     else fail('方案页「立即开始」未写入跳转标记');
     if (moreEnv.sandbox.location.href === 'index.html') pass('方案页「立即开始」跳回编辑器');
     else fail('方案页「立即开始」未跳转');
+
+    moreEnv.sandbox.location.href = '';
+    clickMore('open-notice');
+    if (moreEnv.sandbox.localStorage.getItem('m4e.notice.open.v1') === '1') pass('方案页「查看更新内容」写入打开标记');
+    else fail('方案页「查看更新内容」未写入标记');
+    if (moreEnv.sandbox.location.href === 'index.html') pass('方案页「查看更新内容」跳回编辑器');
+    else fail('方案页「查看更新内容」未跳转');
     if (moreEnv.errors.length === 0) pass('方案页无 console.error 输出');
     else fail('方案页存在 console.error：' + moreEnv.errors.join(' | '));
 } catch (err) {

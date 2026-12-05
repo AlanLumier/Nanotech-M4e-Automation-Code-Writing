@@ -431,6 +431,74 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
 
 .done-card .modal-foot { justify-content: center; }
 
+/* 更新弹窗：左下角「不再提醒」 */
+.notice-foot {
+    justify-content: space-between;
+    align-items: center;
+}
+
+.remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-3);
+    cursor: pointer;
+    user-select: none;
+}
+
+.remember input {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* 工具栏里的紧凑开关 */
+.switch-inline {
+    gap: 8px;
+    margin-left: 2px;
+}
+
+.switch-inline .switch-track {
+    width: 32px;
+    height: 18px;
+}
+
+.switch-inline .switch-thumb {
+    width: 12px;
+    height: 12px;
+    top: 3px;
+    left: 3px;
+}
+
+.switch-inline input:checked + .switch-track .switch-thumb { transform: translateX(14px); }
+
+.switch-inline .switch-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+/* 小号文字链接按钮 */
+.link-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.link-quiet:hover { color: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) {
     .modal-card { animation: none; }
     .modal-card::after {
