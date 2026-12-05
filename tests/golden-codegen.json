@@ -1,0 +1,239 @@
+[
+  {
+    "name": "直线（初始朝右）",
+    "start": [
+      2,
+      2
+    ],
+    "end": [
+      2,
+      4
+    ],
+    "waypoints": [],
+    "rows": 6,
+    "cols": 6,
+    "path": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "inputs": {
+      "robotSpeed": "60",
+      "hd0": "545",
+      "hd1": "665",
+      "hd2": "450",
+      "motorPort2": "2",
+      "motorPort3": "3",
+      "initialDirection": "1"
+    },
+    "code": "#include \"System.h\"\n#include \"M4E_EDU.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint MainBoard = 0;\nint BM_data, num, color_shu = 0;\n\nint PORT1 = 0, PORT2 = 1, PORT3 = 2, PORT4 = 3, PORT5 = 4, NumL = 3;\n\nint HD0 = 545, HD1 = 665, HD2 = 450, HD3 = 1000, HD4 = 1000;\nint turnLR_5 = 450, turnLR_3 = 200;\nfloat Sp_1 = 1.00, Sp_2 = 1.00;\nint M0 = -1, M1 = 1, M2 = -1, M3 = 1, Mul = 1, SET_M = 1;\n\nint main() {\n    RobotInit();\n    SuDu_init();\n    Com1_Init(115200);\n    Com2_Init(115200);\n    Com3_Init(115200);\n    Com4_Init(115200);\n    if(MainBoard){SPI_OLED_LED_LOW();}//9341显示屏\n    else {SPI_OLED_LED_HIGH();}//9325显示屏\n\n    Printf(LCD,30,40,\" 预设任务开始 \\n\");\n    Printf(LCD,30,60,\"  预设速度为: 60  \\n\");\n    msleep(50);\n\n    GT(1, 60, 500);    // 直行到 normal\n    GT(1, 60, 500);    // 直行到 end\n    ST(1, 60);    // 到达终点停止\n    NYT_Motor(2,60); \n NYT_Motor(3,60); \n msleep(500);  msleep(187);// 冲刺到达终点停\n\t NYT_Motor_Stop();\n    Printf(LCD,63,100,\"终点已到达！\\n\");\n    Beep();\n    msleep(1500);\n    SPI_OLED_LED_LOW();\n    msleep(500);\n    SPI_OLED_LED_HIGH();\n     msleep(500);\n    Printf(LCD,5,140,\"====== 预设任务已完成! ======\\n\");\n    Printf(LCD,5,160,\"    预设终点坐标: (%d, %d)\\n\", 2, 4);\n    Printf(LCD,5,180,\"    预估耗时: 2.70 秒\\n\");\n    Printf(LCD,5,200,\"=============================\\n\");\n    Printf(LCD,5,220,\"     *预估耗时仅做参考！*    \\n\");\n    Printf(LCD,5,240,\"=============================\\n\");\n    msleep(500);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      msleep(1000);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      return 0;\n}"
+  },
+  {
+    "name": "右转 L 型",
+    "start": [
+      2,
+      2
+    ],
+    "end": [
+      3,
+      3
+    ],
+    "waypoints": [],
+    "rows": 6,
+    "cols": 6,
+    "path": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "inputs": {
+      "robotSpeed": "60",
+      "hd0": "545",
+      "hd1": "665",
+      "hd2": "450",
+      "motorPort2": "2",
+      "motorPort3": "3",
+      "initialDirection": "1"
+    },
+    "code": "#include \"System.h\"\n#include \"M4E_EDU.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint MainBoard = 0;\nint BM_data, num, color_shu = 0;\n\nint PORT1 = 0, PORT2 = 1, PORT3 = 2, PORT4 = 3, PORT5 = 4, NumL = 3;\n\nint HD0 = 545, HD1 = 665, HD2 = 450, HD3 = 1000, HD4 = 1000;\nint turnLR_5 = 450, turnLR_3 = 200;\nfloat Sp_1 = 1.00, Sp_2 = 1.00;\nint M0 = -1, M1 = 1, M2 = -1, M3 = 1, Mul = 1, SET_M = 1;\n\nint main() {\n    RobotInit();\n    SuDu_init();\n    Com1_Init(115200);\n    Com2_Init(115200);\n    Com3_Init(115200);\n    Com4_Init(115200);\n    if(MainBoard){SPI_OLED_LED_LOW();}//9341显示屏\n    else {SPI_OLED_LED_HIGH();}//9325显示屏\n\n    Printf(LCD,30,40,\" 预设任务开始 \\n\");\n    Printf(LCD,30,60,\"  预设速度为: 60  \\n\");\n    msleep(50);\n\n    GT(1, 60, 500);    // 直行到 normal\n    RT(1, 60, 500, 300);    // 右转到 end\n    ST(1, 60);    // 到达终点停止\n    NYT_Motor(2,60); \n NYT_Motor(3,60); \n msleep(500);  msleep(187);// 冲刺到达终点停\n\t NYT_Motor_Stop();\n    Printf(LCD,63,100,\"终点已到达！\\n\");\n    Beep();\n    msleep(1500);\n    SPI_OLED_LED_LOW();\n    msleep(500);\n    SPI_OLED_LED_HIGH();\n     msleep(500);\n    Printf(LCD,5,140,\"====== 预设任务已完成! ======\\n\");\n    Printf(LCD,5,160,\"    预设终点坐标: (%d, %d)\\n\", 3, 3);\n    Printf(LCD,5,180,\"    预估耗时: 2.70 秒\\n\");\n    Printf(LCD,5,200,\"=============================\\n\");\n    Printf(LCD,5,220,\"     *预估耗时仅做参考！*    \\n\");\n    Printf(LCD,5,240,\"=============================\\n\");\n    msleep(500);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      msleep(1000);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      return 0;\n}"
+  },
+  {
+    "name": "左转 L 型（速度 90）",
+    "start": [
+      2,
+      2
+    ],
+    "end": [
+      1,
+      3
+    ],
+    "waypoints": [],
+    "rows": 6,
+    "cols": 6,
+    "path": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "inputs": {
+      "robotSpeed": "90",
+      "hd0": "500",
+      "hd1": "665",
+      "hd2": "450",
+      "motorPort2": "1",
+      "motorPort3": "4",
+      "initialDirection": "1"
+    },
+    "code": "#include \"System.h\"\n#include \"M4E_EDU.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint MainBoard = 0;\nint BM_data, num, color_shu = 0;\n\nint PORT1 = 0, PORT2 = 1, PORT3 = 2, PORT4 = 3, PORT5 = 4, NumL = 3;\n\nint HD0 = 500, HD1 = 665, HD2 = 450, HD3 = 1000, HD4 = 1000;\nint turnLR_5 = 450, turnLR_3 = 200;\nfloat Sp_1 = 1.00, Sp_2 = 1.00;\nint M0 = -1, M1 = 1, M2 = -1, M3 = 1, Mul = 1, SET_M = 1;\n\nint main() {\n    RobotInit();\n    SuDu_init();\n    Com1_Init(115200);\n    Com2_Init(115200);\n    Com3_Init(115200);\n    Com4_Init(115200);\n    if(MainBoard){SPI_OLED_LED_LOW();}//9341显示屏\n    else {SPI_OLED_LED_HIGH();}//9325显示屏\n\n    Printf(LCD,30,40,\" 预设任务开始 \\n\");\n    Printf(LCD,30,60,\"  预设速度为: 90  \\n\");\n    msleep(50);\n\n    GT(1, 90, 333);    // 直行到 normal\n    LT(1, 90, 333, 200);    // 左转到 end\n    ST(1, 90);    // 到达终点停止\n    NYT_Motor(1,90); \n NYT_Motor(4,90); \n msleep(333);  msleep(187);// 冲刺到达终点停\n\t NYT_Motor_Stop();\n    Printf(LCD,63,100,\"终点已到达！\\n\");\n    Beep();\n    msleep(1500);\n    SPI_OLED_LED_LOW();\n    msleep(500);\n    SPI_OLED_LED_HIGH();\n     msleep(500);\n    Printf(LCD,5,140,\"====== 预设任务已完成! ======\\n\");\n    Printf(LCD,5,160,\"    预设终点坐标: (%d, %d)\\n\", 1, 3);\n    Printf(LCD,5,180,\"    预估耗时: 1.83 秒\\n\");\n    Printf(LCD,5,200,\"=============================\\n\");\n    Printf(LCD,5,220,\"     *预估耗时仅做参考！*    \\n\");\n    Printf(LCD,5,240,\"=============================\\n\");\n    msleep(500);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      msleep(1000);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      return 0;\n}"
+  },
+  {
+    "name": "边缘掉头",
+    "start": [
+      0,
+      3
+    ],
+    "end": [
+      0,
+      1
+    ],
+    "waypoints": [],
+    "rows": 6,
+    "cols": 6,
+    "path": [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "inputs": {
+      "robotSpeed": "60",
+      "hd0": "545",
+      "hd1": "665",
+      "hd2": "450",
+      "motorPort2": "2",
+      "motorPort3": "3",
+      "initialDirection": "1"
+    },
+    "code": "#include \"System.h\"\n#include \"M4E_EDU.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint MainBoard = 0;\nint BM_data, num, color_shu = 0;\n\nint PORT1 = 0, PORT2 = 1, PORT3 = 2, PORT4 = 3, PORT5 = 4, NumL = 3;\n\nint HD0 = 545, HD1 = 665, HD2 = 450, HD3 = 1000, HD4 = 1000;\nint turnLR_5 = 450, turnLR_3 = 200;\nfloat Sp_1 = 1.00, Sp_2 = 1.00;\nint M0 = -1, M1 = 1, M2 = -1, M3 = 1, Mul = 1, SET_M = 1;\n\nint main() {\n    RobotInit();\n    SuDu_init();\n    Com1_Init(115200);\n    Com2_Init(115200);\n    Com3_Init(115200);\n    Com4_Init(115200);\n    if(MainBoard){SPI_OLED_LED_LOW();}//9341显示屏\n    else {SPI_OLED_LED_HIGH();}//9325显示屏\n\n    Printf(LCD,30,40,\" 预设任务开始 \\n\");\n    Printf(LCD,30,60,\"  预设速度为: 60  \\n\");\n    msleep(50);\n\n    OR(2, 60, 300);    // 原地右转掉头\n    GT(1, 60, 500);    // 直行到 end\n    ST(1, 60);    // 到达终点停止\n    NYT_Motor(2,60); \n NYT_Motor(3,60); \n msleep(500);  msleep(187);// 冲刺到达终点停\n\t NYT_Motor_Stop();\n    Printf(LCD,63,100,\"终点已到达！\\n\");\n    Beep();\n    msleep(1500);\n    SPI_OLED_LED_LOW();\n    msleep(500);\n    SPI_OLED_LED_HIGH();\n     msleep(500);\n    Printf(LCD,5,140,\"====== 预设任务已完成! ======\\n\");\n    Printf(LCD,5,160,\"    预设终点坐标: (%d, %d)\\n\", 0, 1);\n    Printf(LCD,5,180,\"    预估耗时: 2.30 秒\\n\");\n    Printf(LCD,5,200,\"=============================\\n\");\n    Printf(LCD,5,220,\"     *预估耗时仅做参考！*    \\n\");\n    Printf(LCD,5,240,\"=============================\\n\");\n    msleep(500);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      msleep(1000);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      return 0;\n}"
+  },
+  {
+    "name": "内部掉头",
+    "start": [
+      3,
+      3
+    ],
+    "end": [
+      3,
+      1
+    ],
+    "waypoints": [],
+    "rows": 6,
+    "cols": 6,
+    "path": [
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "inputs": {
+      "robotSpeed": "60",
+      "hd0": "545",
+      "hd1": "665",
+      "hd2": "450",
+      "motorPort2": "2",
+      "motorPort3": "3",
+      "initialDirection": "1"
+    },
+    "code": "#include \"System.h\"\n#include \"M4E_EDU.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint MainBoard = 0;\nint BM_data, num, color_shu = 0;\n\nint PORT1 = 0, PORT2 = 1, PORT3 = 2, PORT4 = 3, PORT5 = 4, NumL = 3;\n\nint HD0 = 545, HD1 = 665, HD2 = 450, HD3 = 1000, HD4 = 1000;\nint turnLR_5 = 450, turnLR_3 = 200;\nfloat Sp_1 = 1.00, Sp_2 = 1.00;\nint M0 = -1, M1 = 1, M2 = -1, M3 = 1, Mul = 1, SET_M = 1;\n\nint main() {\n    RobotInit();\n    SuDu_init();\n    Com1_Init(115200);\n    Com2_Init(115200);\n    Com3_Init(115200);\n    Com4_Init(115200);\n    if(MainBoard){SPI_OLED_LED_LOW();}//9341显示屏\n    else {SPI_OLED_LED_HIGH();}//9325显示屏\n\n    Printf(LCD,30,40,\" 预设任务开始 \\n\");\n    Printf(LCD,30,60,\"  预设速度为: 60  \\n\");\n    msleep(50);\n\n    OR(2, 60, 300);    // 原地右转掉头\n    GT(1, 60, 500);    // 直行到 end\n    ST(1, 60);    // 到达终点停止\n    NYT_Motor(2,60); \n NYT_Motor(3,60); \n msleep(500);  msleep(187);// 冲刺到达终点停\n\t NYT_Motor_Stop();\n    Printf(LCD,63,100,\"终点已到达！\\n\");\n    Beep();\n    msleep(1500);\n    SPI_OLED_LED_LOW();\n    msleep(500);\n    SPI_OLED_LED_HIGH();\n     msleep(500);\n    Printf(LCD,5,140,\"====== 预设任务已完成! ======\\n\");\n    Printf(LCD,5,160,\"    预设终点坐标: (%d, %d)\\n\", 3, 1);\n    Printf(LCD,5,180,\"    预估耗时: 2.30 秒\\n\");\n    Printf(LCD,5,200,\"=============================\\n\");\n    Printf(LCD,5,220,\"     *预估耗时仅做参考！*    \\n\");\n    Printf(LCD,5,240,\"=============================\\n\");\n    msleep(500);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      msleep(1000);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      return 0;\n}"
+  },
+  {
+    "name": "含途经点（速度 100）",
+    "start": [
+      0,
+      0
+    ],
+    "end": [
+      2,
+      1
+    ],
+    "waypoints": [
+      [
+        1,
+        1
+      ]
+    ],
+    "rows": 6,
+    "cols": 6,
+    "path": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "inputs": {
+      "robotSpeed": "100",
+      "hd0": "545",
+      "hd1": "665",
+      "hd2": "450",
+      "motorPort2": "2",
+      "motorPort3": "3",
+      "initialDirection": "0"
+    },
+    "code": "#include \"System.h\"\n#include \"M4E_EDU.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint MainBoard = 0;\nint BM_data, num, color_shu = 0;\n\nint PORT1 = 0, PORT2 = 1, PORT3 = 2, PORT4 = 3, PORT5 = 4, NumL = 3;\n\nint HD0 = 545, HD1 = 665, HD2 = 450, HD3 = 1000, HD4 = 1000;\nint turnLR_5 = 450, turnLR_3 = 200;\nfloat Sp_1 = 1.00, Sp_2 = 1.00;\nint M0 = -1, M1 = 1, M2 = -1, M3 = 1, Mul = 1, SET_M = 1;\n\nint main() {\n    RobotInit();\n    SuDu_init();\n    Com1_Init(115200);\n    Com2_Init(115200);\n    Com3_Init(115200);\n    Com4_Init(115200);\n    if(MainBoard){SPI_OLED_LED_LOW();}//9341显示屏\n    else {SPI_OLED_LED_HIGH();}//9325显示屏\n\n    Printf(LCD,30,40,\" 预设任务开始 \\n\");\n    Printf(LCD,30,60,\"  预设速度为: 100  \\n\");\n    msleep(50);\n\n    OL(2, 100, 180);    // 原地左转掉头\n    LT(1, 100, 300, 180);    // 左转到 waypoint\n    RT(1, 100, 300, 180);    // 右转到 end\n    ST(1, 100);    // 到达终点停止\n    NYT_Motor(2,100); \n NYT_Motor(3,100); \n msleep(300);  msleep(187);// 冲刺到达终点停\n\t NYT_Motor_Stop();\n    Printf(LCD,63,100,\"终点已到达！\\n\");\n    Beep();\n    msleep(1500);\n    SPI_OLED_LED_LOW();\n    msleep(500);\n    SPI_OLED_LED_HIGH();\n     msleep(500);\n    Printf(LCD,5,140,\"====== 预设任务已完成! ======\\n\");\n    Printf(LCD,5,160,\"    预设终点坐标: (%d, %d)\\n\", 2, 1);\n    Printf(LCD,5,180,\"    预估耗时: 2.14 秒\\n\");\n    Printf(LCD,5,200,\"=============================\\n\");\n    Printf(LCD,5,220,\"     *预估耗时仅做参考！*    \\n\");\n    Printf(LCD,5,240,\"=============================\\n\");\n    msleep(500);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      msleep(1000);\n    Beep();\n    msleep(50);\n  Beep();\n msleep(50);\n Beep();\n msleep(50);\n Beep();\n      return 0;\n}"
+  }
+]
