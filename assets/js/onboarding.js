@@ -185,6 +185,9 @@
         const steps = STEPS.filter((step) => document.querySelector(step.selector));
         if (!steps.length) return;
 
+        const notice = document.getElementById('noticeModal');
+        if (notice) notice.classList.remove('is-open');
+
         const root = document.createElement('div');
         root.className = 'tour';
 

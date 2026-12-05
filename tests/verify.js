@@ -224,6 +224,19 @@ try {
 }
 
 const M4E = env.sandbox.M4E;
+
+// 已完成引导的再次进入：应照常显示更新弹窗
+try {
+    const seenEnv = makeSandbox();
+    seenEnv.sandbox.localStorage.setItem('m4e.onboarded.v1', '1');
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, seenEnv.sandbox, { filename: rel });
+    });
+    if (seenEnv.elements.noticeModal.classList.contains('is-open')) pass('引导已完成时正常显示更新弹窗');
+    else fail('引导已完成时更新弹窗未显示');
+} catch (err) {
+    fail('引导完成分支异常：' + err.message);
+}
 const clickAction = (action, extra) => {
     const btn = makeElement('button');
     btn.dataset.action = action;
@@ -240,8 +253,8 @@ if (!M4E || !M4E.app) {
     if (env.elements.codeOutput.textContent === '// 请先规划路线') pass('代码区初始占位正确');
     else fail('代码区初始占位异常');
 
-    if (env.elements.noticeModal.classList.contains('is-open')) pass('用前须知弹窗默认开启');
-    else fail('用前须知弹窗未开启');
+    if (env.elements.noticeModal.classList.contains('is-open')) fail('首次进入不应同时弹出更新弹窗');
+    else pass('首次进入优先展示引导，不叠加更新弹窗');
 
     // 选点：起点 (1,1) → 终点 (5,5)
     const pick = (row, col) => {

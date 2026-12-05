@@ -524,7 +524,9 @@
         generateGrid({ silent: true });
         bindEvents();
         calculate({ silent: true });
-        $('noticeModal').classList.add('is-open');
+        // 首次引导和更新弹窗不同时出现，避免两层遮罩叠在一起
+        const needsTour = M4E.onboarding && !M4E.onboarding.hasSeen();
+        if (!needsTour) $('noticeModal').classList.add('is-open');
         updateProgress();
 
         // 方案页导入的方案会排在这里，编辑器打开时自动消费
