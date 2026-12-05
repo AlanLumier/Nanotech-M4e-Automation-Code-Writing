@@ -117,7 +117,7 @@
         showArrivalTip();
     }
 
-    M4E.more = { init, refreshPlanStatus, refreshOnboarding, ACTIONS };
+    M4E.more = { init, refreshPlanStatus, refreshOnboarding };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);

@@ -392,8 +392,6 @@
     }
 
     M4E.onboarding = {
-        KEY,
-        RESET_KEY,
         steps: STEPS,
         hasSeen,
         markSeen,
@@ -403,7 +401,6 @@
         clearResetPending,
         start,
         isActive,
-        close,
         finish
     };
 })(window);

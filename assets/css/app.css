@@ -62,13 +62,6 @@
     letter-spacing: 0.02em;
 }
 
-.app-bar-nav {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
 .nav-link {
     display: inline-flex;
     align-items: center;
@@ -535,24 +528,6 @@ select:focus {
 .calc-actions { display: flex; gap: 8px; padding: 0 22px 20px; }
 
 /* ---------- 代码面板 ---------- */
-.code-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 16px 22px;
-    border-bottom: 1px solid var(--line);
-}
-
-.code-head h2 {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.code-head h2 .icon { color: var(--ink-3); width: 17px; height: 17px; }
-
 .code-file {
     font: 500 11.5px/1 var(--font-mono);
     color: var(--ink-3);
@@ -561,8 +536,6 @@ select:focus {
     background: var(--surface-soft);
     border: 1px solid var(--line);
 }
-
-.code-head .btn { margin-left: auto; }
 
 .code-block {
     margin: 0;
@@ -826,7 +799,6 @@ select:focus {
 @media (max-width: 820px) {
     .app { padding: 18px 16px 48px; }
     .app-bar { padding: 0 16px; gap: 12px; }
-    .app-bar-nav { display: none; }
     .column-side { grid-template-columns: minmax(0, 1fr); }
     .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .metric:nth-child(3n) { border-right: none; }

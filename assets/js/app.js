@@ -578,15 +578,9 @@
 
     M4E.app = {
         init,
-        generateGrid,
-        setMode,
         planRoute,
-        clearAll,
-        regenerateForOptions,
-        snapshot,
         applyPlan,
         buildPlan: () => exporter.buildPlan(snapshot()),
-        calculate,
         state
     };
 

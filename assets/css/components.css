@@ -91,8 +91,6 @@ select:hover { border-color: var(--hover-border); }
     gap: 8px;
 }
 
-.code-head .code-actions .btn { margin-left: 0; }
-
 /* ---------- 代码高亮 ---------- */
 .tok-comment { color: #6f8299; font-style: italic; }
 .tok-string { color: #9ed6a8; }
@@ -294,6 +292,56 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) {
     body.is-first-run .nav-link-accent { animation: none; }
     .toast { animation: none; }
+}
+
+/* ---------- 弹窗 v2：图标胶囊 + 底部操作条 + 出现时边缘发光 ---------- */
+.modal-card {
+    position: relative;
+    border-radius: 18px;
+    border: 1px solid var(--line-strong);
+    overflow: hidden;
+    animation:
+        modal-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+        card-glow 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s 1 both;
+}
+
+.modal-head {
+    padding: 20px 22px 10px;
+    gap: 12px;
+}
+
+.modal-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.modal-icon .icon { width: 18px; height: 18px; }
+
+.modal-body { padding: 2px 22px 8px; }
+
+.modal-foot {
+    padding: 14px 22px 18px;
+    background: var(--surface-soft);
+    border-top: 1px solid var(--line);
+}
+
+.guide-card { width: 480px; }
+
+/* 出现时沿着卡片边缘扩散一圈主题色光晕 */
+@keyframes card-glow {
+    0% { box-shadow: 0 0 0 0 var(--ring), var(--shadow-pop); }
+    55% { box-shadow: 0 0 0 12px rgba(0, 0, 0, 0), var(--shadow-pop); }
+    100% { box-shadow: 0 0 0 18px rgba(0, 0, 0, 0), var(--shadow-pop); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-card { animation: modal-in 0.001ms; }
 }
 
 /* ---------- 新手引导询问框 ---------- */

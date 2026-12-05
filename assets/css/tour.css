@@ -49,6 +49,7 @@
     border-radius: 14px;
     box-shadow: var(--shadow-pop);
     z-index: 501;
+    animation: card-glow 2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s 1 both;
     transition:
         top 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
         left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -162,7 +163,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .tour-spot,
-    .tour-card { transition: none; }
+    .tour-card { transition: none; animation: none; }
     .tour-inner.switch-next,
     .tour-inner.switch-prev,
     .tour-mask { animation: none; }

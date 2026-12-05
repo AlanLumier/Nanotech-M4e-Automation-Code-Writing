@@ -40,6 +40,7 @@
     --code-ink: #c9d5e6;
     --code-scroll: #2c3a4d;
     --overlay: rgba(10, 17, 30, 0.45);
+    --ring: rgba(47, 107, 255, 0.42);
 }
 
 :root[data-theme="dark"] {
@@ -78,6 +79,7 @@
     --code-ink: #c9d5e6;
     --code-scroll: #26313f;
     --overlay: rgba(0, 0, 0, 0.55);
+    --ring: rgba(108, 155, 255, 0.55);
 }
 
 /* 主题切换的圆形扩散转场；浏览器不支持 View Transitions 时直接切换 */

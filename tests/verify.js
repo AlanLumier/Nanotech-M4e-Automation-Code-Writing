@@ -31,6 +31,12 @@ const SCRIPT_ORDER = [
     'assets/js/app.js'
 ];
 
+const MORE_SCRIPTS = [
+    'assets/js/core/utils.js', 'assets/js/core/toast.js', 'assets/js/core/settings.js',
+    'assets/js/core/theme.js', 'assets/js/export.js', 'assets/js/onboarding.js',
+    'assets/js/more.js'
+];
+
 const sources = SCRIPT_ORDER.map((rel) => ({ rel, code: fs.readFileSync(path.join(root, rel), 'utf8') }));
 
 // ---------- 1. 代码生成基线 ----------
@@ -459,9 +465,7 @@ try {
 try {
     const moreHtmlText = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
     const moreEnv = makeSandbox(moreHtmlText);
-    ['assets/js/core/utils.js', 'assets/js/core/toast.js', 'assets/js/core/settings.js',
-     'assets/js/core/theme.js', 'assets/js/export.js', 'assets/js/onboarding.js',
-     'assets/js/more.js'].forEach((rel) => {
+    MORE_SCRIPTS.forEach((rel) => {
         vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), moreEnv.sandbox, { filename: rel });
     });
     pass('方案页脚本加载并初始化');
@@ -495,8 +499,31 @@ try {
     else fail('方案页未能重置新手引导');
     if (moreEnv.sandbox.localStorage.getItem('m4e.onboarding.resetAt')) pass('方案页重置后写入刷新标记');
     else fail('方案页重置未写入刷新标记');
+    if (moreEnv.errors.length === 0) pass('方案页无 console.error 输出');
+    else fail('方案页存在 console.error：' + moreEnv.errors.join(' | '));
 } catch (err) {
     fail('方案页运行异常：' + err.message);
+}
+
+// ---------- 5. 图标引用完整性（含 JS 动态拼接的图标名） ----------
+function missingIcons(pageHtml, jsList) {
+    const symbols = new Set([...pageHtml.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
+    const htmlUses = [...pageHtml.matchAll(/href="#(i-[a-z-]+)"/g)].map((m) => m[1]);
+    const jsText = jsList.map((rel) => fs.readFileSync(path.join(root, rel), 'utf8')).join('\n');
+    const jsUses = [...jsText.matchAll(/["']#?(i-[a-z-]+)["']/g)].map((m) => m[1]);
+    return [...new Set([...htmlUses, ...jsUses])].filter((name) => !symbols.has(name));
+}
+
+try {
+    const moreHtmlText = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
+    const indexMissing = missingIcons(html, SCRIPT_ORDER);
+    const moreMissing = missingIcons(moreHtmlText, MORE_SCRIPTS);
+    if (indexMissing.length === 0) pass('首页图标引用完整');
+    else fail('首页缺少图标：' + indexMissing.join(', '));
+    if (moreMissing.length === 0) pass('方案页图标引用完整');
+    else fail('方案页缺少图标：' + moreMissing.join(', '));
+} catch (err) {
+    fail('图标检查异常：' + err.message);
 }
 
 console.log('');
