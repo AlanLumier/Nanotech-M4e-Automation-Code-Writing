@@ -6,8 +6,7 @@
     const state = M4E.state;
     const { toast, settings, planner, codegen, grid, codeView, animation, theme, exporter, samples } = M4E;
 
-    const MAX_WAYPOINTS = 5;
-    const OPTION_IDS = { optLcd: 'lcd', optBeep: 'beep', optSprint: 'sprint', optEstimate: 'estimate' };
+    const OPTION_IDS = { optLcd: 'lcd', optBeep: 'beep', optSprint: 'sprint', optEstimate: 'estimate', optDraw: 'drawPath' };
     // 记住最后一次聚焦的阈值输入框：点击「插入结果」时浏览器会把焦点移到按钮上
     let lastHdInput = null;
 
@@ -71,7 +70,7 @@
     function updateMetrics() {
         $('startValue').textContent = state.start ? `(${state.start[0]}, ${state.start[1]})` : '未选';
         $('endValue').textContent = state.end ? `(${state.end[0]}, ${state.end[1]})` : '未选';
-        $('waypointValue').textContent = `${state.waypoints.length} / ${MAX_WAYPOINTS}`;
+        $('waypointValue').textContent = String(state.waypoints.length);
 
         if (!state.path.length) {
             $('stepValue').textContent = '—';
@@ -112,7 +111,7 @@
     function updateButtons() {
         if ($('btnStart')) $('btnStart').classList.toggle('has-value', state.start !== null);
         if ($('btnEnd')) $('btnEnd').classList.toggle('has-value', state.end !== null);
-        if ($('btnWaypoint')) $('btnWaypoint').disabled = state.waypoints.length >= MAX_WAYPOINTS;
+        // 途经点不再限制数量
     }
 
     function enableAnimButtons(enabled) {
@@ -239,13 +238,10 @@
                 grid.unmarkWaypoint(row, col);
                 grid.renumberWaypoints(state.waypoints);
                 toast.show(`途经点 (${row}, ${col}) 已取消`, 'warning');
-            } else if (state.waypoints.length < MAX_WAYPOINTS) {
+            } else {
                 state.waypoints.push([row, col]);
                 grid.markWaypoint(row, col, state.waypoints.length);
                 toast.show(`途经点 ${state.waypoints.length} 已设置为 (${row}, ${col})`, 'success');
-            } else {
-                toast.show(`最多只能设置 ${MAX_WAYPOINTS} 个途经点`, 'error');
-                return;
             }
         }
 
@@ -298,7 +294,7 @@
         }
 
         state.path = path;
-        grid.drawPath(path);
+        grid.drawPath(path, { animate: state.options.drawPath });
         const result = buildOutput();
         exporter.saveLatest(snapshot());
         animation.reset();
@@ -308,7 +304,6 @@
         grid.setRobotVisible(true);
         $('animStatus').textContent = '就绪（点击播放）';
         updateProgress();
-        toast.show(`路径已规划完成，共 ${path.length - 1} 步`, 'success');
         return result;
     }
 
@@ -510,6 +505,11 @@
             if (!el) return;
             el.addEventListener('change', () => {
                 state.options = readOptions();
+                // 只影响绘制的选项，重画路径即可，不必重新生成代码
+                if (OPTION_IDS[id] === 'drawPath') {
+                    if (state.path.length) grid.drawPath(state.path, { animate: state.options.drawPath });
+                    return;
+                }
                 regenerateForOptions();
             });
         });

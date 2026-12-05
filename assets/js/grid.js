@@ -105,9 +105,24 @@
         gridEl.querySelectorAll('.path-segment').forEach((segment) => segment.remove());
     }
 
-    function drawPath(path) {
+    function reducedMotion() {
+        return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    // 线段从哪里开始"画"：按行进方向决定起始裁剪边
+    function startClip(pr, pc, cr, cc) {
+        if (pr === cr) return cc > pc ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
+        return cr > pr ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)';
+    }
+
+    // 逐段绘制：每段用 clip-path 从起点一侧展开，像手绘一样把路线画出来
+    function drawPath(path, options) {
         clearPath();
-        if (!path || path.length < 2) return;
+        if (!gridEl || !path || path.length < 2) return 0;
+        const animate = !(options && options.animate === false) && !reducedMotion();
+        const perCell = 210;
+        let delay = 0;
+
         for (let i = 1; i < path.length; i++) {
             const [pr, pc] = path[i - 1];
             const [cr, cc] = path[i];
@@ -126,8 +141,23 @@
                 segment.style.top = Math.min(pr, cr) * CELL_SIZE + 'px';
                 segment.style.transform = 'translateX(-2.5px)';
             }
+
+            if (!animate) {
+                gridEl.appendChild(segment);
+                continue;
+            }
+
+            const cells = Math.abs(cc - pc) + Math.abs(cr - pr);
+            const duration = Math.max(180, cells * perCell);
+            segment.style.clipPath = startClip(pr, pc, cr, cc);
+            segment.style.transition = 'clip-path ' + duration + 'ms linear ' + delay + 'ms';
             gridEl.appendChild(segment);
+            // 强制一次重排，让起始裁剪先生效，再过渡到整段显示
+            void segment.offsetWidth;
+            segment.style.clipPath = 'inset(0 0 0 0)';
+            delay += duration;
         }
+        return delay;
     }
 
     function angleOf(p1, p2) {

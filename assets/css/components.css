@@ -14,6 +14,11 @@
     border-color: var(--grid-border);
 }
 
+.path-segment {
+    /* 逐段绘制用 clip-path 裁切，去掉外发光描边保证动画前后一致 */
+    box-shadow: none;
+}
+
 .intersection {
     background: var(--pin);
     border-color: var(--pin-ring);

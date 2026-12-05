@@ -117,7 +117,7 @@
                 <div class="metrics">
                     <div class="metric"><span class="metric-label">起点</span><span class="metric-value" id="startValue">未选</span></div>
                     <div class="metric"><span class="metric-label">终点</span><span class="metric-value" id="endValue">未选</span></div>
-                    <div class="metric"><span class="metric-label">途经点</span><span class="metric-value" id="waypointValue">0 / 5</span></div>
+                    <div class="metric"><span class="metric-label">途经点</span><span class="metric-value" id="waypointValue">0</span></div>
                     <div class="metric"><span class="metric-label">步数</span><span class="metric-value" id="stepValue">—</span></div>
                     <div class="metric"><span class="metric-label">转向</span><span class="metric-value" id="turnValue">—</span></div>
                     <div class="metric"><span class="metric-label">预估耗时</span><span class="metric-value" id="estimateValue">—</span></div>
@@ -271,6 +271,11 @@
                         <input type="checkbox" id="optEstimate" data-option="estimate" checked>
                         <span class="switch-track"><span class="switch-thumb"></span></span>
                         <span class="switch-text"><span class="switch-title">耗时注释</span><span class="switch-desc">在代码里输出预估耗时行</span></span>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="optDraw" data-option="drawPath" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-text"><span class="switch-title">路径绘制动画</span><span class="switch-desc">规划后按路线逐段画出；关闭则一次显示</span></span>
                     </label>
                 </div>
             </section>

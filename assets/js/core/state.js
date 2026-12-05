@@ -12,7 +12,7 @@
         mode: null,
         path: [],
         steps: [],
-        options: { lcd: true, beep: true, sprint: true, estimate: true },
+        options: { lcd: true, beep: true, sprint: true, estimate: true, drawPath: true },
         anim: { index: 0, progress: 0, playing: false, speed: 1.4, robotVisible: true }
     };
 

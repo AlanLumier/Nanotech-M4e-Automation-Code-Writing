@@ -110,9 +110,13 @@ function makeElement(tag) {
             },
             contains(name) { return this._s.has(name); }
         },
-        appendChild(child) { this.children.push(child); return child; },
-        append(...nodes) { nodes.forEach((n) => this.children.push(n)); },
-        remove() {},
+        appendChild(child) { child._parent = this; this.children.push(child); return child; },
+        append(...nodes) { nodes.forEach((n) => { n._parent = this; this.children.push(n); }); },
+        remove() {
+            if (!this._parent) return;
+            const index = this._parent.children.indexOf(this);
+            if (index >= 0) this._parent.children.splice(index, 1);
+        },
         setAttribute(name, value) { this[name] = value; },
         getAttribute(name) { return this[name] === undefined ? null : this[name]; },
         addEventListener(type, handler) { (this._events || (this._events = {}))[type] = handler; },
@@ -127,6 +131,8 @@ function makeElement(tag) {
         closest(selector) { return String(selector).startsWith('[data-action]') && this.dataset.action ? this : null; },
         querySelectorAll(selector) {
             if (selector === '.toast') return this.children.filter((c) => c.classList && c.classList.contains('toast'));
+            if (selector === '.path-segment') return this.children.filter((c) => c.className === 'path-segment');
+            if (selector === '.waypoint-number') return this.children.filter((c) => c.className === 'waypoint-number');
             return [];
         },
         querySelector(selector) {
@@ -158,7 +164,7 @@ function makeSandbox(pageHtml) {
         el.id = m[1];
         elements[m[1]] = el;
     });
-    ['optLcd', 'optBeep', 'optSprint', 'optEstimate'].forEach((id) => {
+    ['optLcd', 'optBeep', 'optSprint', 'optEstimate', 'optDraw'].forEach((id) => {
         if (elements[id]) elements[id].checked = true;
     });
 
@@ -320,6 +326,42 @@ try {
     fail('立即开始分支异常：' + err.message);
 }
 
+// 途经点不再限制数量
+try {
+    const wpEnv = makeSandbox();
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, wpEnv.sandbox, { filename: rel });
+    });
+    const clickWp = (action) => {
+        const btn = makeElement('button');
+        btn.dataset.action = action;
+        wpEnv.handlers.click({ target: btn, clientX: 1, clientY: 1 });
+    };
+    const pickWp = (row, col) => {
+        const node = wpEnv.elements.grid.children.find(
+            (c) => c.dataset && String(c.dataset.row) === String(row) && String(c.dataset.col) === String(col)
+        );
+        if (node && node._events && node._events.click) node._events.click();
+    };
+
+    clickWp('mode-start');
+    pickWp(0, 0);
+    clickWp('mode-end');
+    pickWp(6, 6);
+    clickWp('mode-waypoint');
+    [1, 2, 3, 4, 5, 6].forEach((row) => pickWp(row, 2));
+
+    const wpState = wpEnv.sandbox.M4E.state;
+    if (wpState.waypoints.length === 6) pass('途经点可超过 5 个（当前 6 个）');
+    else fail('途经点数量受限：' + wpState.waypoints.length);
+    if (wpEnv.elements.waypointValue.textContent === '6') pass('途经点指标显示实际数量');
+    else fail('途经点指标异常：' + wpEnv.elements.waypointValue.textContent);
+    if (wpEnv.elements.btnWaypoint.disabled === false) pass('途经点按钮不再因上限禁用');
+    else fail('途经点按钮仍被禁用');
+} catch (err) {
+    fail('途经点不限测试异常：' + err.message);
+}
+
 // 方案页重置后：跳回编辑器不弹，刷新后才重新询问
 try {
     const backEnv = makeSandbox();
@@ -405,6 +447,25 @@ if (!M4E || !M4E.app) {
         pass('步骤清单生成 9 条（8 段运动 + 停止）');
     } else {
         fail('步骤清单异常：steps=' + state.steps.length + ' 行=' + env.elements.stepList.children.length);
+    }
+
+    // 路径逐段绘制：默认开启动画
+    const pathSegments = () => env.elements.grid.children.filter((c) => c.className === 'path-segment');
+    const animated = pathSegments();
+    if (animated.length === 8 && animated.every((s) => /clip-path/.test(s.style.transition || '') && s.style.clipPath === 'inset(0 0 0 0)')) {
+        pass('路径按段绘制（8 段均带动画裁剪）');
+    } else {
+        fail('路径绘制动画异常：段数=' + animated.length);
+    }
+
+    // 关闭绘制动画后一次性显示
+    env.elements.optDraw.checked = false;
+    env.elements.optDraw._events.change();
+    const instant = pathSegments();
+    if (instant.length === 8 && instant.every((s) => !s.style.transition && !s.style.clipPath)) {
+        pass('关闭绘制动画后路径一次性显示');
+    } else {
+        fail('关闭绘制动画后仍有裁剪动画');
     }
 
     // 关闭蜂鸣选项后重新生成
