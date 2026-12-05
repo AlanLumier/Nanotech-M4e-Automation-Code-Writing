@@ -30,6 +30,9 @@ input[type="number"]:hover,
 select:hover { border-color: var(--hover-border); }
 .doc-link:hover { background: var(--surface); }
 .modal { background: var(--overlay); }
+
+/* 顶栏在暗色主题下改用暗底，避免透出白色 */
+:root[data-theme="dark"] .app-bar { background: rgba(20, 26, 35, 0.82); }
 .code-block { background: var(--code-bg); color: var(--code-ink); }
 .code-block::-webkit-scrollbar-track { background: var(--code-bg); }
 .code-block::-webkit-scrollbar-thumb { background: var(--code-scroll); border-color: var(--code-bg); }
