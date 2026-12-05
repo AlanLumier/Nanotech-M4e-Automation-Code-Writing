@@ -137,16 +137,30 @@
     }
 
     function enableAnimButtons(enabled) {
-        ['playBtn', 'pauseBtn', 'resetBtn'].forEach((id) => {
+        ['playBtn', 'resetBtn'].forEach((id) => {
             if ($(id)) $(id).disabled = !enabled;
         });
+    }
+
+    // 播放 / 暂停合并为一个按钮，按当前状态切换图标与文案
+    function updatePlayButton() {
+        const button = $('playBtn');
+        const label = $('playLabel');
+        const playing = state.anim.playing;
+        if (button && button.querySelector) {
+            const use = button.querySelector('use');
+            if (use) use.setAttribute('href', playing ? '#i-pause' : '#i-play');
+            const icon = button.querySelector('.icon');
+            if (icon) icon.classList.toggle('icon-solid', !playing);
+        }
+        if (label) label.textContent = playing ? '暂停' : '播放';
     }
 
     // ---------- 步骤清单 ----------
     function renderSteps() {
         const list = $('stepList');
         const counter = $('stepCount');
-        if (counter) counter.textContent = state.steps.length ? state.steps.length + ' 条' : '0 条';
+        if (counter) counter.textContent = '共 ' + state.steps.length + ' 条';
         list.textContent = '';
         if (!state.steps.length) {
             const empty = document.createElement('p');
@@ -178,6 +192,8 @@
         const step = state.steps[index];
         const rows = Array.from($('stepList').children);
         rows.forEach((row, i) => row.classList.toggle('is-active', i === index));
+        const counter = $('stepCount');
+        if (counter && state.steps.length) counter.textContent = '第 ' + (index + 1) + ' / ' + state.steps.length + ' 步';
         if (!step) return;
         codeView.highlight([step.line]);
         centerStepRow(index);
@@ -197,6 +213,8 @@
         highlightedStep = -1;
         Array.from($('stepList').children).forEach((row) => row.classList.remove('is-active'));
         codeView.clearHighlight();
+        const counter = $('stepCount');
+        if (counter) counter.textContent = '共 ' + state.steps.length + ' 条';
     }
 
     // ---------- 场地与点位 ----------
@@ -321,6 +339,7 @@
         exporter.saveLatest(snapshot());
         animation.reset();
         enableAnimButtons(true);
+        updatePlayButton();
         state.anim.robotVisible = true;
         grid.updateRobot(state.path, 0, 0);
         grid.setRobotVisible(true);
@@ -455,18 +474,23 @@
         'generate-grid': () => generateGrid(),
         'load-sample': loadSample,
         'reset-settings': resetSettings,
-        'play': () => {
-            if (animation.play()) toast.show('机器人开始移动', 'info');
-        },
-        'pause': () => {
-            if (!state.anim.playing) return;
-            animation.pause();
-            toast.show('机器人已暂停', 'warning');
+        'toggle-play': () => {
+            if (state.anim.playing) {
+                animation.pause();
+                updatePlayButton();
+                toast.show('机器人已暂停', 'warning');
+                return;
+            }
+            if (animation.play()) {
+                updatePlayButton();
+                toast.show('机器人开始移动', 'info');
+            }
         },
         'reset-animation': () => {
             animation.reset();
             grid.updateRobot(state.path, 0, 0);
             $('animStatus').textContent = '已重置';
+            updatePlayButton();
             updateProgress();
             toast.show('机器人已回到起点', 'info');
         },
@@ -543,7 +567,9 @@
             if (el) el.addEventListener('focus', () => { lastHdInput = el; });
         });
 
-        settings.bind(() => {
+        settings.bind((id) => {
+            // 动画速度只影响预览播放，不影响路径与代码
+            if (id === 'animSpeed') return;
             if (state.path.length) toast.show('参数已更新，请重新规划路线', 'warning');
         });
     }
@@ -563,6 +589,7 @@
             },
             onFinish() {
                 $('animStatus').textContent = '到达终点';
+                updatePlayButton();
                 updateProgress();
                 toast.show('机器人已到达终点', 'success');
             }
@@ -602,6 +629,7 @@
         }
 
         if (forceStart) onboarding.start();
+        updatePlayButton();
         updateProgress();
 
         // 方案页导入的方案会排在这里，编辑器打开时自动消费

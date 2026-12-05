@@ -130,11 +130,8 @@
                 </div>
 
                 <div class="anim-bar">
-                    <button type="button" class="btn btn-sm" id="playBtn" data-action="play" disabled>
-                        <svg class="icon icon-solid" aria-hidden="true"><use href="#i-play"></use></svg>播放
-                    </button>
-                    <button type="button" class="btn btn-sm" id="pauseBtn" data-action="pause" disabled>
-                        <svg class="icon" aria-hidden="true"><use href="#i-pause"></use></svg>暂停
+                    <button type="button" class="btn btn-sm" id="playBtn" data-action="toggle-play" disabled>
+                        <svg class="icon icon-solid" aria-hidden="true"><use href="#i-play"></use></svg><span id="playLabel">播放</span>
                     </button>
                     <button type="button" class="btn btn-sm" id="resetBtn" data-action="reset-animation" disabled>
                         <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>重置
@@ -169,7 +166,7 @@
                 </div>
                 <div class="output-grid">
                     <div class="output-steps">
-                        <div class="subhead"><span>步骤清单</span><span id="stepCount">0 条</span></div>
+                        <div class="subhead"><span>步骤清单</span><span id="stepCount">共 0 条</span></div>
                         <div class="step-list" id="stepList">
                             <p class="empty-state">尚未规划路线</p>
                         </div>

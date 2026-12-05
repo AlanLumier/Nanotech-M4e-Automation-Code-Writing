@@ -511,6 +511,40 @@ if (!M4E || !M4E.app) {
         fail('关闭绘制动画后仍有裁剪动画');
     }
 
+    // 播放 / 暂停合并为一个按钮
+    if (!env.elements.pauseBtn) pass('不再有独立的暂停按钮');
+    else fail('仍存在独立暂停按钮');
+
+    clickAction('toggle-play');
+    if (state.anim.playing && env.elements.playLabel.textContent === '暂停') {
+        pass('合并按钮在播放时显示为「暂停」');
+    } else {
+        fail('合并按钮播放态异常：' + env.elements.playLabel.textContent);
+    }
+    if (env.elements.stepCount.textContent === '第 1 / 9 步') pass('播放时步骤区显示当前步');
+    else fail('步骤区未显示当前步：' + env.elements.stepCount.textContent);
+
+    clickAction('toggle-play');
+    if (!state.anim.playing && env.elements.playLabel.textContent === '播放') {
+        pass('再次点击切回「播放」');
+    } else {
+        fail('合并按钮暂停态异常：' + env.elements.playLabel.textContent);
+    }
+
+    // 动画速度不应提示重新规划
+    const toastTexts = () => env.elements.toastContainer.children.map((t) => t.textContent);
+    env.elements.toastContainer.children.length = 0;
+    env.elements.animSpeed.value = '1.9';
+    env.elements.animSpeed._events.change({ target: env.elements.animSpeed });
+    if (!toastTexts().some((t) => t.indexOf('参数已更新') >= 0)) pass('改动画速度不再提示重新规划');
+    else fail('改动画速度仍提示重新规划');
+
+    env.elements.toastContainer.children.length = 0;
+    env.elements.robotSpeed.value = '70';
+    env.elements.robotSpeed._events.change({ target: env.elements.robotSpeed });
+    if (toastTexts().some((t) => t.indexOf('参数已更新') >= 0)) pass('改运动速度仍提示需要重新规划');
+    else fail('改运动速度未提示重新规划');
+
     // 关闭蜂鸣选项后重新生成
     env.elements.optBeep.checked = false;
     env.elements.optBeep._events.change();
