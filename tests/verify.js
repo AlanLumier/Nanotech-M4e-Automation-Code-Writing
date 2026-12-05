@@ -526,6 +526,41 @@ try {
     fail('图标检查异常：' + err.message);
 }
 
+// ---------- 6. 样式完整性（变量定义、弹窗发光不被裁剪） ----------
+function cssIssues(cssFiles) {
+    const css = cssFiles.map((rel) => fs.readFileSync(path.join(root, rel), 'utf8')).join('\n');
+    const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+    const missingVars = [...css.matchAll(/var\((--[a-z0-9-]+)\s*(,)?/g)]
+        .filter((m) => !m[2] && !defined.has(m[1]))
+        .map((m) => m[1]);
+    return {
+        missingVars: [...new Set(missingVars)],
+        modalClipped: /\.modal-card\s*\{[^}]*overflow:\s*hidden/.test(css),
+        hasRing: /@keyframes\s+card-ring/.test(css) && /\.modal-card::after\s*\{/.test(css)
+    };
+}
+
+try {
+    const indexCss = ['tokens', 'base', 'app', 'components', 'layout', 'tour'].map((n) => 'assets/css/' + n + '.css');
+    const moreCss = ['tokens', 'base', 'app', 'components', 'layout', 'more'].map((n) => 'assets/css/' + n + '.css');
+
+    const indexStyles = cssIssues(indexCss);
+    if (indexStyles.missingVars.length === 0) pass('首页样式变量定义完整');
+    else fail('首页存在未定义变量：' + indexStyles.missingVars.join(', '));
+    if (!indexStyles.modalClipped) pass('弹窗卡片未被 overflow 裁剪（发光可见）');
+    else fail('弹窗卡片仍设置了 overflow: hidden，光晕会被裁掉');
+    if (indexStyles.hasRing) pass('弹窗发光规则存在');
+    else fail('弹窗发光规则缺失');
+
+    const moreStyles = cssIssues(moreCss);
+    if (moreStyles.missingVars.length === 0) pass('方案页样式变量定义完整');
+    else fail('方案页存在未定义变量：' + moreStyles.missingVars.join(', '));
+    if (!moreStyles.modalClipped) pass('方案页未出现弹窗裁剪规则');
+    else fail('方案页弹窗裁剪规则异常');
+} catch (err) {
+    fail('样式检查异常：' + err.message);
+}
+
 console.log('');
 console.log(problems.length === 0 ? 'RESULT: ALL PASS' : 'RESULT: ' + problems.length + ' FAILED');
 process.exit(problems.length === 0 ? 0 : 1);

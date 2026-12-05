@@ -49,10 +49,20 @@
     border-radius: 14px;
     box-shadow: var(--shadow-pop);
     z-index: 501;
-    animation: card-glow 2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s 1 both;
     transition:
         top 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
         left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 与弹窗一致的边缘亮起 */
+.tour-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--accent), 0 0 22px 6px var(--ring);
+    animation: card-ring 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s 1 both;
 }
 
 /* 卡片指向高亮区的小三角 */
@@ -164,6 +174,7 @@
 @media (prefers-reduced-motion: reduce) {
     .tour-spot,
     .tour-card { transition: none; animation: none; }
+    .tour-card::after { animation: none; opacity: 0.9; }
     .tour-inner.switch-next,
     .tour-inner.switch-prev,
     .tour-mask { animation: none; }
