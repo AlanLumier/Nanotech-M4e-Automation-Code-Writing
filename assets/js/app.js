@@ -114,6 +114,8 @@
     // ---------- 步骤清单 ----------
     function renderSteps() {
         const list = $('stepList');
+        const counter = $('stepCount');
+        if (counter) counter.textContent = state.steps.length ? state.steps.length + ' 条' : '0 条';
         list.textContent = '';
         if (!state.steps.length) {
             const empty = document.createElement('p');
