@@ -139,18 +139,31 @@
         });
     }
 
-    function highlightStep(index, scrollRow) {
+    let highlightedStep = -1;
+
+    function highlightStep(index, force) {
+        if (index === highlightedStep && !force) return;
+        highlightedStep = index;
         const step = state.steps[index];
         const rows = Array.from($('stepList').children);
         rows.forEach((row, i) => row.classList.toggle('is-active', i === index));
         if (!step) return;
         codeView.highlight([step.line]);
-        if (scrollRow && rows[index] && rows[index].scrollIntoView) {
-            rows[index].scrollIntoView({ block: 'nearest' });
-        }
+        centerStepRow(index);
+    }
+
+    // 当前步在步骤框内居中：只滚自身容器，不动整页
+    function centerStepRow(index) {
+        const list = $('stepList');
+        const row = list && list.children[index];
+        if (!row || typeof row.offsetTop !== 'number' || !list.clientHeight) return;
+        const top = Math.max(0, row.offsetTop - (list.clientHeight - row.offsetHeight) / 2);
+        if (typeof list.scrollTo === 'function') list.scrollTo({ top, behavior: 'smooth' });
+        else list.scrollTop = top;
     }
 
     function clearStepHighlight() {
+        highlightedStep = -1;
         Array.from($('stepList').children).forEach((row) => row.classList.remove('is-active'));
         codeView.clearHighlight();
     }
@@ -277,6 +290,7 @@
         state.path = path;
         grid.drawPath(path);
         const result = buildOutput();
+        exporter.saveLatest(snapshot());
         animation.reset();
         enableAnimButtons(true);
         state.anim.robotVisible = true;
@@ -310,21 +324,6 @@
         }, () => toast.show('复制失败，请手动复制代码', 'error'));
     }
 
-    function exportCode() {
-        const code = codeView.text();
-        if (code === '// 请先规划路线') {
-            toast.show('请先规划路线，再导出代码', 'warning');
-            return;
-        }
-        try {
-            exporter.download('m4e_main.c', code);
-            toast.show('代码已导出为 m4e_main.c', 'success');
-        } catch (err) {
-            console.error('导出失败:', err);
-            toast.show('导出失败，请改用复制代码', 'error');
-        }
-    }
-
     function snapshot() {
         return {
             field: { rows: state.rows, cols: state.cols },
@@ -332,17 +331,6 @@
             points: { start: state.start, end: state.end, waypoints: state.waypoints.slice() },
             options: Object.assign({}, state.options)
         };
-    }
-
-    function savePlan() {
-        try {
-            const plan = exporter.buildPlan(snapshot());
-            exporter.download('m4e-plan.json', JSON.stringify(plan, null, 2), 'application/json;charset=utf-8');
-            toast.show('方案已保存为 m4e-plan.json', 'success');
-        } catch (err) {
-            console.error('保存方案失败:', err);
-            toast.show('保存方案失败', 'error');
-        }
     }
 
     function applyPlan(plan) {
@@ -361,33 +349,17 @@
         state.start = Array.isArray(points.start) ? points.start.slice() : null;
         state.end = Array.isArray(points.end) ? points.end.slice() : null;
         state.waypoints = Array.isArray(points.waypoints) ? points.waypoints.map((point) => point.slice()) : [];
+        if (plan.options) {
+            state.options = Object.assign({}, state.options, plan.options);
+            Object.keys(OPTION_IDS).forEach((id) => {
+                const el = $(id);
+                if (el) el.checked = !!state.options[OPTION_IDS[id]];
+            });
+        }
         reapplyMarks();
         updateMetrics();
         updateButtons();
         if (state.start && state.end) planRoute();
-    }
-
-    function importPlan() {
-        const input = $('planFile');
-        input.value = '';
-        input.click();
-    }
-
-    function handlePlanFile(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            try {
-                const plan = exporter.parsePlan(String(reader.result));
-                applyPlan(plan);
-                toast.show('方案已导入', 'success');
-            } catch (err) {
-                console.error('导入方案失败:', err);
-                toast.show('导入失败：' + err.message, 'error');
-            }
-        };
-        reader.onerror = () => toast.show('读取文件失败', 'error');
-        reader.readAsText(file);
     }
 
     // ---------- 计算器 ----------
@@ -480,9 +452,6 @@
             toast.show(state.anim.robotVisible ? '机器人已显示' : '机器人已隐藏', 'info');
         },
         'copy-code': copyCode,
-        'export-code': exportCode,
-        'save-plan': savePlan,
-        'import-plan': importPlan,
         'calculate': () => calculate(),
         'insert-result': insertCalcResult,
         'toggle-theme': (event) => theme.toggle({ x: event.clientX, y: event.clientY }),
@@ -520,11 +489,6 @@
             });
         });
 
-        $('planFile').addEventListener('change', (event) => {
-            const file = event.target.files && event.target.files[0];
-            handlePlanFile(file);
-        });
-
         ['hd0', 'hd1', 'hd2'].forEach((id) => {
             const el = $(id);
             if (el) el.addEventListener('focus', () => { lastHdInput = el; });
@@ -546,7 +510,7 @@
                 grid.updateRobot(state.path, index, progress);
                 grid.setRobotVisible(state.anim.robotVisible && state.path.length > 0);
                 updateProgress();
-                if (state.anim.playing) highlightStep(index, false);
+                if (state.anim.playing) highlightStep(index);
             },
             onFinish() {
                 $('animStatus').textContent = '到达终点';
@@ -562,6 +526,15 @@
         calculate({ silent: true });
         $('noticeModal').classList.add('is-open');
         updateProgress();
+
+        // 方案页导入的方案会排在这里，编辑器打开时自动消费
+        const pendingPlan = exporter.takePending();
+        if (pendingPlan) {
+            applyPlan(pendingPlan);
+            toast.show('已载入从方案页导入的方案', 'success');
+        }
+
+        if (M4E.onboarding) M4E.onboarding.autoStart();
     }
 
     M4E.app = {

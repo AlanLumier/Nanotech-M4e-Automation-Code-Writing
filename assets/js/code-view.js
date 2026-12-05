@@ -67,9 +67,21 @@
             node.classList.add('is-active');
             activeLines.push(node);
         });
-        if (activeLines.length) {
-            const target = activeLines[0];
-            if (target.scrollIntoView) target.scrollIntoView({ block: 'nearest' });
+        if (activeLines.length) centerLine(activeLines[0]);
+    }
+
+    // 只在代码框内部滚动，避免动画播放时整页跟着上下跳
+    function centerLine(node) {
+        const pre = $('codeOutput');
+        if (!pre || typeof node.getBoundingClientRect !== 'function' || typeof pre.getBoundingClientRect !== 'function') return;
+        const preRect = pre.getBoundingClientRect();
+        const lineRect = node.getBoundingClientRect();
+        const offset = lineRect.top - preRect.top + pre.scrollTop;
+        const top = Math.max(0, offset - (pre.clientHeight - lineRect.height) / 2);
+        if (typeof pre.scrollTo === 'function') {
+            pre.scrollTo({ top, behavior: 'smooth' });
+        } else {
+            pre.scrollTop = top;
         }
     }
 

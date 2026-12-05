@@ -27,6 +27,7 @@ const SCRIPT_ORDER = [
     'assets/js/animation.js',
     'assets/js/export.js',
     'assets/js/samples.js',
+    'assets/js/onboarding.js',
     'assets/js/app.js'
 ];
 
@@ -143,9 +144,10 @@ function makeElement(tag) {
     return el;
 }
 
-function makeSandbox() {
+function makeSandbox(pageHtml) {
+    const source = pageHtml || html;
     const elements = {};
-    [...html.matchAll(/id="([^"]+)"/g)].forEach((m) => {
+    [...source.matchAll(/id="([^"]+)"/g)].forEach((m) => {
         const el = makeElement('stub');
         el.id = m[1];
         elements[m[1]] = el;
@@ -299,16 +301,19 @@ if (!M4E || !M4E.app) {
     if (env.sandbox.document.documentElement.dataset.theme === 'dark') pass('深浅色切换生效');
     else fail('深浅色切换未生效');
 
-    // 导出 .c
-    clickAction('export-code');
-    const lastDownload = env.downloads[env.downloads.length - 1];
-    if (lastDownload && lastDownload.download === 'm4e_main.c' && lastDownload._clicked) pass('导出 .c 触发下载');
-    else fail('导出 .c 未触发下载');
-
-    // 方案快照与导入
+    // 方案快照与跨页流转
     const plan = M4E.app.buildPlan();
     if (plan.app === 'nanotech-m4e-code-writer' && plan.points && plan.points.start) pass('方案快照结构正确');
     else fail('方案快照结构异常');
+
+    const latest = M4E.exporter.readLatest();
+    if (latest && Array.isArray(latest.points.start)) pass('规划后写入最近方案缓存');
+    else fail('规划后未写入最近方案缓存');
+
+    M4E.exporter.queueImport(plan);
+    const pending = M4E.exporter.takePending();
+    if (pending && pending.points) pass('方案页导入队列可被消费');
+    else fail('方案页导入队列异常');
 
     const roundTrip = M4E.exporter.parsePlan(JSON.stringify(plan));
     M4E.app.applyPlan(roundTrip);
@@ -318,8 +323,88 @@ if (!M4E || !M4E.app) {
         fail('方案 JSON 往返失败');
     }
 
+    // 引导标记
+    if (M4E.onboarding && M4E.onboarding.hasSeen() === false) pass('首次进入需要新手引导');
+    else fail('引导标记初始值异常');
+    M4E.onboarding.markSeen();
+    if (M4E.onboarding.hasSeen()) pass('引导完成后写入标记');
+    else fail('引导标记未写入');
+    M4E.onboarding.resetSeen();
+    if (!M4E.onboarding.hasSeen()) pass('可从方案页重置引导');
+    else fail('引导标记未能重置');
+
+    // 页面里不再有导出 .c 入口
+    if (!html.includes('export-code')) pass('已移除导出 .c 入口');
+    else fail('页面仍存在导出 .c 入口');
+
     if (env.errors.length === 0) pass('无 console.error 输出');
     else fail('存在 console.error：' + env.errors.join(' | '));
+}
+
+// ---------- 3. 方案页结构 ----------
+try {
+    const moreHtml = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
+    const moreJs = fs.readFileSync(path.join(root, 'assets/js/more.js'), 'utf8');
+
+    const moreIds = new Set([...moreHtml.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+    const missingMoreIds = [...moreJs.matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => !moreIds.has(id));
+    if (missingMoreIds.length === 0) pass('方案页 ID 引用完整');
+    else fail('方案页缺少元素：' + missingMoreIds.join(', '));
+
+    const moreActions = new Set([...moreHtml.matchAll(/data-action="([^"]+)"/g)].map((m) => m[1]));
+    const moreHandlers = new Set([...moreJs.matchAll(/^\s*'([a-z-]+)':/gm)].map((m) => m[1]));
+    const missingMoreHandlers = [...moreActions].filter((a) => !moreHandlers.has(a));
+    if (missingMoreHandlers.length === 0) pass('方案页动作全部有处理器');
+    else fail('方案页动作缺少处理器：' + missingMoreHandlers.join(', '));
+
+    const moreScripts = [...moreHtml.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+    const missingMoreScripts = moreScripts.filter((rel) => !fs.existsSync(path.join(root, rel)));
+    if (moreScripts.length > 0 && missingMoreScripts.length === 0) pass('方案页脚本引用有效');
+    else fail('方案页脚本缺失：' + missingMoreScripts.join(', '));
+} catch (err) {
+    fail('方案页检查异常：' + err.message);
+}
+
+// ---------- 4. 方案页运行时 ----------
+try {
+    const moreHtmlText = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
+    const moreEnv = makeSandbox(moreHtmlText);
+    ['assets/js/core/utils.js', 'assets/js/core/toast.js', 'assets/js/core/settings.js',
+     'assets/js/core/theme.js', 'assets/js/export.js', 'assets/js/onboarding.js',
+     'assets/js/more.js'].forEach((rel) => {
+        vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), moreEnv.sandbox, { filename: rel });
+    });
+    pass('方案页脚本加载并初始化');
+
+    const moreM4E = moreEnv.sandbox.M4E;
+    const clickMore = (action) => {
+        const btn = makeElement('button');
+        btn.dataset.action = action;
+        moreEnv.handlers.click({ target: btn, clientX: 8, clientY: 8 });
+    };
+
+    moreEnv.sandbox.localStorage.removeItem('m4e.plan.latest');
+    clickMore('save-plan');
+    if (moreEnv.errors.length === 0) pass('无方案时保存给出提示且不报错');
+    else fail('方案页保存异常：' + moreEnv.errors.join(' | '));
+
+    moreEnv.sandbox.localStorage.setItem('m4e.plan.latest', JSON.stringify({
+        field: { rows: 7, cols: 7 },
+        params: { speed: '60' },
+        points: { start: [1, 1], end: [3, 3], waypoints: [] },
+        options: { lcd: true, beep: true, sprint: true, estimate: true }
+    }));
+    clickMore('save-plan');
+    const planDownload = moreEnv.downloads[moreEnv.downloads.length - 1];
+    if (planDownload && planDownload.download === 'm4e-plan.json' && planDownload._clicked) pass('方案页导出方案 JSON');
+    else fail('方案页未导出方案 JSON');
+
+    moreM4E.onboarding.markSeen();
+    clickMore('restart-onboarding');
+    if (!moreM4E.onboarding.hasSeen()) pass('方案页可重置新手引导');
+    else fail('方案页未能重置新手引导');
+} catch (err) {
+    fail('方案页运行异常：' + err.message);
 }
 
 console.log('');

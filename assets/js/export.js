@@ -72,5 +72,51 @@
         return data;
     }
 
-    M4E.exporter = { copyText, download, buildPlan, parsePlan, PLAN_APP, PLAN_VERSION };
+    // 跨页面方案流转：
+    // 编辑器每次规划后把快照写入 LATEST；方案页读取它导出，导入时写入 PENDING，编辑器下次打开自动消费
+    const LATEST_KEY = 'm4e.plan.latest';
+    const PENDING_KEY = 'm4e.plan.pending';
+
+    function saveLatest(snapshot) {
+        try {
+            localStorage.setItem(LATEST_KEY, JSON.stringify(snapshot));
+        } catch (err) {
+            // 存储不可用时忽略
+        }
+    }
+
+    function readLatest() {
+        try {
+            const raw = localStorage.getItem(LATEST_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function queueImport(plan) {
+        try {
+            localStorage.setItem(PENDING_KEY, JSON.stringify(plan));
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function takePending() {
+        try {
+            const raw = localStorage.getItem(PENDING_KEY);
+            if (!raw) return null;
+            localStorage.removeItem(PENDING_KEY);
+            return JSON.parse(raw);
+        } catch (err) {
+            return null;
+        }
+    }
+
+    M4E.exporter = {
+        copyText, download, buildPlan, parsePlan,
+        saveLatest, readLatest, queueImport, takePending,
+        PLAN_APP, PLAN_VERSION, LATEST_KEY, PENDING_KEY
+    };
 })(window);

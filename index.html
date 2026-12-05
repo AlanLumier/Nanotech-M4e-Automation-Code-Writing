@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/tour.css">
 <script>
 /* 首屏前先按本地设置套用主题，避免深色模式下闪白 */
 (function () {
@@ -43,10 +44,7 @@
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.6h8.6M17.4 7.6H20M4 16.4h3.2M12 16.4h8"/><circle cx="15" cy="7.6" r="2.1"/><circle cx="9.6" cy="16.4" r="2.1"/></symbol>
     <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2"/><rect x="10.1" y="10.1" width="3.8" height="3.8" rx="0.9"/><path d="M9.6 3.2v3.4M14.4 3.2v3.4M9.6 17.4v3.4M14.4 17.4v3.4M3.2 9.6h3.4M3.2 14.4h3.4M17.4 9.6h3.4M17.4 14.4h3.4"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.2" height="11.2" rx="2.2"/><path d="M15.2 6.6V5.6a2 2 0 0 0-2-2H5.6a2 2 0 0 0-2 2v7.6a2 2 0 0 0 2 2h1"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v10.4"/><path d="m7.8 9.9 4.2 4.3 4.2-4.3"/><path d="M4.8 20h14.4"/></symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.6V5"/><path d="m7.8 9.2 4.2-4.2 4.2 4.2"/><path d="M4.8 17.4v1.6a1.6 1.6 0 0 0 1.6 1.6h11.2a1.6 1.6 0 0 0 1.6-1.6v-1.6"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.6h10.4L19.4 8.6V18a1.6 1.6 0 0 1-1.6 1.6H6A1.6 1.6 0 0 1 4.4 18V6.2A1.6 1.6 0 0 1 6 4.6z"/><path d="M8 4.6v4.8h6V4.6"/><path d="M8.4 19.6v-5.2h7.2v5.2"/></symbol>
-    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.6 6.6h10.8M8.6 12h10.8M8.6 17.4h10.8"/><path d="M4.9 6.6h.01M4.9 12h.01M4.9 17.4h.01"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.6 13.7 9l5.4 1.8-5.4 1.8L12 18 10.3 12.6 4.9 10.8 10.3 9z"/><path d="M18.4 16.2v2.6M17.1 17.5h2.6"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></symbol>
@@ -54,10 +52,8 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.9 20.8 20H3.2z"/><path d="M12 9.6v4.3"/><path d="M12 17h0.01"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.4"/><path d="M12 7.9h0.01"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.2 5.6a2 2 0 0 1 2-2h13.6v15H6.2a2 2 0 0 0-2 2z"/><path d="M4.2 20.6V5.6"/><path d="M8.8 8.2h6.2"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 8 4.6 12l4 4M15.4 8l4 4-4 4"/><path d="M13.6 5.4 10.4 18.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.6 12S6.1 6 12 6s9.4 6 9.4 6-3.5 6-9.4 6-9.4-6-9.4-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.6 4.4h6v6"/><path d="M19.6 4.4 12 12"/><path d="M18 14.4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2h3"/></symbol>
     <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="8.2" width="14" height="11" rx="3"/><path d="M12 4.6v3.6"/><circle cx="12" cy="3.6" r="1.3"/><path d="M9.6 12.6v1.6M14.4 12.6v1.6"/></symbol>
     <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.4" width="14" height="17.2" rx="2.6"/><path d="M8.4 7.9h7.2"/><path d="M9 12.4h0.01M12 12.4h0.01M15 12.4h0.01M9 16h0.01M12 16h0.01M15 16h0.01"/></symbol>
 </svg>
@@ -73,8 +69,7 @@
             <span class="version-chip">V2.9 Pro</span>
         </div>
         <div class="app-bar-actions">
-            <a class="nav-link" href="使用指南.docx"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>使用指南</a>
-            <a class="nav-link" href="算法说明.docx"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>算法说明</a>
+            <a class="nav-link" href="more.html"><svg class="icon" aria-hidden="true"><use href="#i-save"></use></svg>方案与文档</a>
             <button type="button" class="icon-btn" id="themeToggle" data-action="toggle-theme" aria-label="切换深浅色" title="切换深浅色">
                 <svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>
             </button>
@@ -163,10 +158,7 @@
                     <span class="panel-hint">点击步骤可定位代码行</span>
                     <div class="code-actions">
                         <button type="button" class="btn btn-sm" data-action="copy-code">
-                            <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>复制
-                        </button>
-                        <button type="button" class="btn btn-sm" data-action="export-code">
-                            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>导出 .c
+                            <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>复制代码
                         </button>
                     </div>
                 </div>
@@ -317,37 +309,6 @@
 
             <section class="panel">
                 <div class="panel-head">
-                    <h2><svg class="icon" aria-hidden="true"><use href="#i-save"></use></svg>方案与文档</h2>
-                </div>
-                <div class="doc-list">
-                    <button type="button" class="doc-link" data-action="save-plan">
-                        <svg class="icon" aria-hidden="true"><use href="#i-save"></use></svg>
-                        <span class="doc-name">保存方案 JSON</span>
-                        <span class="doc-ext">导出</span>
-                    </button>
-                    <button type="button" class="doc-link" data-action="import-plan">
-                        <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
-                        <span class="doc-name">导入方案 JSON</span>
-                        <span class="doc-ext">载入</span>
-                    </button>
-                    <a class="doc-link" href="使用指南.docx">
-                        <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
-                        <span class="doc-name">使用指南.docx</span>
-                        <span class="doc-ext">DOCX</span>
-                        <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
-                    </a>
-                    <a class="doc-link" href="算法说明.docx">
-                        <svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>
-                        <span class="doc-name">算法说明.docx</span>
-                        <span class="doc-ext">DOCX</span>
-                        <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
-                    </a>
-                    <input type="file" id="planFile" accept="application/json,.json" hidden>
-                </div>
-            </section>
-
-            <section class="panel">
-                <div class="panel-head">
                     <h2><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>驱动模块</h2>
                 </div>
                 <ul class="module-list">
@@ -373,9 +334,9 @@
         </div>
         <div class="modal-body">
             <ul class="modal-list">
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>新增：步骤清单、播放进度、深色模式（圆形转场）与示例路线</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>新增：代码生成选项、导出 .c、方案 JSON 保存 / 导入</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>修正：转弯次数按实际转向统计，起点 / 终点可直接重选</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>新增：新手引导，与独立的「方案与文档」页面</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>优化：步骤清单与代码区等高固定，播放时页面不再跟随滚动</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>调整：移除导出 .c，只保留复制代码；方案与文档移到独立页面</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>优化：界面视觉重构，统一线性图标与新版式</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>其他更新内容详见更新手册（附属于文件夹「更新手册.txt」中）</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>如有发现 BUG 或有疑问，欢迎致电至 195④⑧0②63五2！</span></li>
@@ -399,6 +360,7 @@
 <script src="assets/js/animation.js"></script>
 <script src="assets/js/export.js"></script>
 <script src="assets/js/samples.js"></script>
+<script src="assets/js/onboarding.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
