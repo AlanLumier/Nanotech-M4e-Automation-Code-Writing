@@ -74,6 +74,7 @@
         },
         'restart-onboarding': () => {
             M4E.onboarding.resetSeen();
+            M4E.onboarding.markResetPending();
             refreshOnboarding();
             M4E.toast.show('已重置，请刷新编辑器页面（F5），刷新后会重新询问是否进入引导', 'success', 5200);
         },

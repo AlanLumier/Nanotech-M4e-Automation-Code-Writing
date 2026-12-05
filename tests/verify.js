@@ -196,6 +196,7 @@ function makeSandbox(pageHtml) {
         requestAnimationFrame: () => 1,
         cancelAnimationFrame: () => {},
         matchMedia: () => ({ matches: false }),
+        performance: { getEntriesByType: () => [{ type: 'navigate' }] },
         addEventListener: () => {},
         removeEventListener: () => {},
         localStorage: {
@@ -264,6 +265,32 @@ try {
     else fail('结束引导后的状态异常');
 } catch (err) {
     fail('引导启动分支异常：' + err.message);
+}
+
+// 方案页重置后：跳回编辑器不弹，刷新后才重新询问
+try {
+    const backEnv = makeSandbox();
+    backEnv.sandbox.localStorage.setItem('m4e.onboarding.resetAt', String(Date.now()));
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, backEnv.sandbox, { filename: rel });
+    });
+    if (!backEnv.elements.guideModal.classList.contains('is-open')) pass('重置后跳回编辑器不直接弹询问框');
+    else fail('重置后跳回编辑器仍直接弹询问框');
+    if (backEnv.sandbox.M4E.onboarding.hasResetPending()) pass('重置标记保留到刷新');
+    else fail('重置标记被提前清除');
+
+    const reloadEnv = makeSandbox();
+    reloadEnv.sandbox.performance = { getEntriesByType: () => [{ type: 'reload' }] };
+    reloadEnv.sandbox.localStorage.setItem('m4e.onboarding.resetAt', String(Date.now()));
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, reloadEnv.sandbox, { filename: rel });
+    });
+    if (reloadEnv.elements.guideModal.classList.contains('is-open')) pass('刷新后重新询问是否进入引导');
+    else fail('刷新后未重新询问');
+    if (!reloadEnv.sandbox.M4E.onboarding.hasResetPending()) pass('刷新后清除重置标记');
+    else fail('刷新后重置标记未清除');
+} catch (err) {
+    fail('重置刷新分支异常：' + err.message);
 }
 const clickAction = (action, extra) => {
     const btn = makeElement('button');
@@ -466,6 +493,8 @@ try {
     clickMore('restart-onboarding');
     if (!moreM4E.onboarding.hasSeen()) pass('方案页可重置新手引导');
     else fail('方案页未能重置新手引导');
+    if (moreEnv.sandbox.localStorage.getItem('m4e.onboarding.resetAt')) pass('方案页重置后写入刷新标记');
+    else fail('方案页重置未写入刷新标记');
 } catch (err) {
     fail('方案页运行异常：' + err.message);
 }

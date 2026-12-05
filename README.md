@@ -63,7 +63,9 @@ tests/golden-codegen.json       代码生成基线
 | --- | --- |
 | `m4e.settings.v1` | 场地尺寸、速度、HD 阈值、电机端口、初始朝向、动画速度 |
 | `m4e.theme.v1` | 当前主题（light / dark） |
-| `m4e.onboarded.v1` | 新手引导是否已完成（`1` 表示不再自动引导） |
+| `m4e.onboarded.v1` | 新手引导是否已完成（`1` 表示不再询问） |
+| `m4e.onboarding.resetAt` | 在方案页点了「重新开启引导」的时间戳；只有刷新编辑器后才会重新询问 |
+| `m4e.moreTip.v1` | 方案页的首次到达提示是否已展示 |
 | `m4e.plan.latest` | 编辑器最近一次规划的快照，供方案页读取导出 |
 | `m4e.plan.pending` | 方案页导入后排队，编辑器下次打开自动载入并清除 |
 

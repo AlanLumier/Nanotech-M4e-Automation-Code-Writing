@@ -16,6 +16,16 @@
         return Number.isFinite(value) ? value : fallback;
     }
 
+    // 区分「刷新」和「从别的页面跳回来」：只有刷新才重新询问引导
+    function navigationType() {
+        try {
+            const entries = global.performance && global.performance.getEntriesByType('navigation');
+            return entries && entries[0] && entries[0].type ? entries[0].type : 'navigate';
+        } catch (err) {
+            return 'navigate';
+        }
+    }
+
     function readOptions() {
         const options = {};
         Object.keys(OPTION_IDS).forEach((id) => {
@@ -536,12 +546,24 @@
         generateGrid({ silent: true });
         bindEvents();
         calculate({ silent: true });
-        // 首次进入先弹询问框，由用户决定是否看引导
-        const needsIntro = M4E.onboarding && !M4E.onboarding.hasSeen();
+        // 首次进入先弹询问框；方案页重置后只有刷新才重新询问
+        const onboarding = M4E.onboarding;
+        const pendingReset = onboarding && onboarding.hasResetPending();
+        let needsIntro = onboarding && !onboarding.hasSeen();
+
+        if (pendingReset) {
+            if (navigationType() === 'reload') {
+                onboarding.clearResetPending();
+            } else {
+                needsIntro = false;
+                toast.show('引导已重置，按 F5 刷新后会重新询问是否进入引导', 'info', 5200);
+            }
+        }
+
         if (needsIntro) {
             $('guideModal').classList.add('is-open');
             if (document.body) document.body.classList.add('is-first-run');
-        } else {
+        } else if (!pendingReset) {
             $('noticeModal').classList.add('is-open');
         }
         updateProgress();

@@ -4,6 +4,7 @@
     const M4E = global.M4E = global.M4E || {};
 
     const KEY = 'm4e.onboarded.v1';
+    const RESET_KEY = 'm4e.onboarding.resetAt';
 
     const STEPS = [
         {
@@ -90,6 +91,31 @@
     function resetSeen() {
         try {
             global.localStorage.removeItem(KEY);
+        } catch (err) {
+            // 忽略
+        }
+    }
+
+    // 方案页点「重新开启」时记下时间戳：只有刷新编辑器后才重新询问，避免返回就弹
+    function markResetPending() {
+        try {
+            global.localStorage.setItem(RESET_KEY, String(Date.now()));
+        } catch (err) {
+            // 忽略
+        }
+    }
+
+    function hasResetPending() {
+        try {
+            return !!global.localStorage.getItem(RESET_KEY);
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function clearResetPending() {
+        try {
+            global.localStorage.removeItem(RESET_KEY);
         } catch (err) {
             // 忽略
         }
@@ -367,10 +393,14 @@
 
     M4E.onboarding = {
         KEY,
+        RESET_KEY,
         steps: STEPS,
         hasSeen,
         markSeen,
         resetSeen,
+        markResetPending,
+        hasResetPending,
+        clearResetPending,
         start,
         isActive,
         close,
