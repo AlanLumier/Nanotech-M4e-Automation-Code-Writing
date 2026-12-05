@@ -455,6 +455,18 @@
         'calculate': () => calculate(),
         'insert-result': insertCalcResult,
         'toggle-theme': (event) => theme.toggle({ x: event.clientX, y: event.clientY }),
+        'guide-start': () => {
+            $('guideModal').classList.remove('is-open');
+            if (document.body) document.body.classList.remove('is-first-run');
+            M4E.onboarding.start();
+        },
+        'guide-later': () => {
+            $('guideModal').classList.remove('is-open');
+            if (document.body) document.body.classList.remove('is-first-run');
+            M4E.onboarding.markSeen();
+            toast.show('随时可在「方案与文档」页重新开启引导', 'info', 3800);
+            $('noticeModal').classList.add('is-open');
+        },
         'close-notice': closeNotice
     };
 
@@ -524,10 +536,14 @@
         generateGrid({ silent: true });
         bindEvents();
         calculate({ silent: true });
-        // 首次引导和更新弹窗不同时出现，避免两层遮罩叠在一起
-        const needsTour = M4E.onboarding && !M4E.onboarding.hasSeen();
-        if (!needsTour) $('noticeModal').classList.add('is-open');
-        else if (document.body) document.body.classList.add('is-first-run');
+        // 首次进入先弹询问框，由用户决定是否看引导
+        const needsIntro = M4E.onboarding && !M4E.onboarding.hasSeen();
+        if (needsIntro) {
+            $('guideModal').classList.add('is-open');
+            if (document.body) document.body.classList.add('is-first-run');
+        } else {
+            $('noticeModal').classList.add('is-open');
+        }
         updateProgress();
 
         // 方案页导入的方案会排在这里，编辑器打开时自动消费
@@ -536,8 +552,6 @@
             applyPlan(pendingPlan);
             toast.show('已载入从方案页导入的方案', 'success');
         }
-
-        if (M4E.onboarding) M4E.onboarding.autoStart();
     }
 
     M4E.app = {

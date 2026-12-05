@@ -365,13 +365,6 @@
         focusTarget(steps[0].target ? document.querySelector(steps[0].target) : null);
     }
 
-    function autoStart() {
-        if (hasSeen()) return;
-        setTimeout(() => {
-            if (!hasSeen() && !session) start();
-        }, 450);
-    }
-
     M4E.onboarding = {
         KEY,
         steps: STEPS,
@@ -379,7 +372,6 @@
         markSeen,
         resetSeen,
         start,
-        autoStart,
         isActive,
         close,
         finish

@@ -183,7 +183,8 @@ function makeSandbox(pageHtml) {
         createTextNode: (text) => ({ textContent: String(text) }),
         querySelector: (sel) => (sel === '#themeToggle use' ? themeUse : null),
         querySelectorAll: (sel) => (sel === '[data-mode]' ? modeButtons : []),
-        addEventListener: (type, handler) => { handlers[type] = handler; }
+        addEventListener: (type, handler) => { handlers[type] = handler; },
+        removeEventListener: (type) => { delete handlers[type]; }
     };
 
     const sandbox = {
@@ -195,6 +196,8 @@ function makeSandbox(pageHtml) {
         requestAnimationFrame: () => 1,
         cancelAnimationFrame: () => {},
         matchMedia: () => ({ matches: false }),
+        addEventListener: () => {},
+        removeEventListener: () => {},
         localStorage: {
             getItem: (k) => (store.has(k) ? store.get(k) : null),
             setItem: (k, v) => store.set(k, String(v)),
@@ -236,8 +239,31 @@ try {
     else fail('引导已完成时更新弹窗未显示');
     if (!seenEnv.sandbox.document.body.classList.contains('is-first-run')) pass('引导已完成时入口不再高亮');
     else fail('引导已完成时入口仍高亮');
+    if (!seenEnv.elements.guideModal.classList.contains('is-open')) pass('引导已完成时不再弹询问框');
+    else fail('引导已完成时仍弹询问框');
 } catch (err) {
     fail('引导完成分支异常：' + err.message);
+}
+
+// 选择「开始引导」应真正进入引导流程
+try {
+    const tourEnv = makeSandbox();
+    sources.forEach(({ rel, code }) => {
+        vm.runInContext(code, tourEnv.sandbox, { filename: rel });
+    });
+    const startBtn = makeElement('button');
+    startBtn.dataset.action = 'guide-start';
+    tourEnv.handlers.click({ target: startBtn, clientX: 4, clientY: 4 });
+
+    const tourM4E = tourEnv.sandbox.M4E;
+    if (tourM4E.onboarding.isActive()) pass('选择「开始引导」进入引导');
+    else fail('选择「开始引导」未进入引导');
+
+    tourM4E.onboarding.finish(true);
+    if (tourM4E.onboarding.hasSeen() && !tourM4E.onboarding.isActive()) pass('结束引导后写入标记并退出');
+    else fail('结束引导后的状态异常');
+} catch (err) {
+    fail('引导启动分支异常：' + err.message);
 }
 const clickAction = (action, extra) => {
     const btn = makeElement('button');
@@ -255,8 +281,10 @@ if (!M4E || !M4E.app) {
     if (env.elements.codeOutput.textContent === '// 请先规划路线') pass('代码区初始占位正确');
     else fail('代码区初始占位异常');
 
-    if (env.elements.noticeModal.classList.contains('is-open')) fail('首次进入不应同时弹出更新弹窗');
-    else pass('首次进入优先展示引导，不叠加更新弹窗');
+    if (env.elements.guideModal.classList.contains('is-open')) pass('首次进入弹出引导询问框');
+    else fail('首次进入未弹出引导询问框');
+    if (env.elements.noticeModal.classList.contains('is-open')) fail('询问框出现时不应叠加更新弹窗');
+    else pass('询问框出现时不叠加更新弹窗');
 
     // 选点：起点 (1,1) → 终点 (5,5)
     const pick = (row, col) => {
@@ -349,6 +377,17 @@ if (!M4E || !M4E.app) {
 
     if (env.sandbox.document.body.classList.contains('is-first-run')) pass('首次进入给方案页入口打上高亮标记');
     else fail('首次进入未打高亮标记');
+
+    clickAction('guide-later');
+    if (M4E.onboarding.hasSeen()) pass('选择「先自己看看」后写入完成标记');
+    else fail('选择「先自己看看」后未写入标记');
+    if (!env.elements.guideModal.classList.contains('is-open') && env.elements.noticeModal.classList.contains('is-open')) {
+        pass('跳过引导后改为显示更新弹窗');
+    } else {
+        fail('跳过引导后的弹窗状态异常');
+    }
+    if (!env.sandbox.document.body.classList.contains('is-first-run')) pass('跳过引导后入口停止高亮');
+    else fail('跳过引导后入口仍在高亮');
 
     M4E.onboarding.markSeen();
     if (M4E.onboarding.hasSeen()) pass('引导完成后写入标记');

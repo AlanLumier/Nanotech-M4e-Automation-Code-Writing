@@ -326,6 +326,27 @@
 
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+<div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+        <div class="modal-head">
+            <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+            <h2 id="guideTitle">第一次用？先看一遍再动手</h2>
+        </div>
+        <div class="modal-body">
+            <p class="guide-lead">大约 1 分钟，按顺序讲清楚：参数怎么填、点位怎么点、代码从哪复制。</p>
+            <ul class="guide-points">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>场地参数与电机端口怎么对</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>起点 / 途经点 / 终点怎么点</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>步骤清单、代码联动与播放预览</span></li>
+            </ul>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" data-action="guide-later">先自己看看</button>
+            <button type="button" class="btn btn-primary" data-action="guide-start">开始引导</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="modal-card">
         <div class="modal-head">

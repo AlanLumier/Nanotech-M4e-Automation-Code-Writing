@@ -75,7 +75,7 @@
         'restart-onboarding': () => {
             M4E.onboarding.resetSeen();
             refreshOnboarding();
-            M4E.toast.show('已重置，下次打开编辑器会重新引导', 'success');
+            M4E.toast.show('已重置，请刷新编辑器页面（F5），刷新后会重新询问是否进入引导', 'success', 5200);
         },
         'toggle-theme': (event) => M4E.theme.toggle({ x: event.clientX, y: event.clientY })
     };
