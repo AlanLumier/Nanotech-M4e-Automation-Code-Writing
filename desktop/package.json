@@ -1,0 +1,50 @@
+{
+    "name": "nanotech-m4e-code-writer",
+    "version": "3.1.0",
+    "description": "纳英特 M4e 代码编写系统桌面版：网格路径规划与 C 代码生成工具",
+    "private": true,
+    "main": "main.js",
+    "author": "AlanLumier <1957784559@qq.com>",
+    "license": "UNLICENSED",
+    "scripts": {
+        "dist": "electron-builder --win"
+    },
+    "devDependencies": {
+        "electron": "33.2.0",
+        "electron-builder": "24.13.3"
+    },
+    "build": {
+        "appId": "com.alanlumier.m4ecodewriter",
+        "productName": "纳英特M4e代码编写系统",
+        "copyright": "Copyright © 2026 AlanLumier",
+        "directories": {
+            "output": "../dist/desktop"
+        },
+        "files": [
+            "main.js",
+            "app/**/*"
+        ],
+        "asar": true,
+        "win": {
+            "signAndEditExecutable": false,
+            "target": [
+                {
+                    "target": "nsis",
+                    "arch": ["x64"]
+                }
+            ]
+        },
+        "nsis": {
+            "oneClick": false,
+            "perMachine": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true,
+            "shortcutName": "纳英特M4e代码编写系统",
+            "uninstallDisplayName": "纳英特M4e代码编写系统 V3.1",
+            "installerLanguages": ["zh_CN"],
+            "license": "license.rtf",
+            "artifactName": "纳英特M4e代码编写系统V3.1安装程序.${ext}"
+        }
+    }
+}

@@ -80,23 +80,34 @@ tests/golden-codegen.json       代码生成基线
 node tests/verify.js
 ```
 
-## 打包发布（V3.1 起）
+- 6 组典型路径的代码生成结果与 `tests/golden-codegen.json` 逐字比对（默认选项下与原实现完全一致）。
+- 关闭生成选项后校验 LCD / 蜂鸣不再输出。
+- 在 DOM 桩中按顺序加载全部模块，校验初始化、选点 → 规划、指标、步骤清单、Esc、主题切换、方案快照与 JSON 往返、引导标记、跨页方案队列。
+- 结构审计：两个页面的 ID 引用、`data-action` 处理器、图标符号与脚本/样式引用。
+
+## 打包发布（V3.1 起，双链路）
+
+### 轻量安装包（零依赖，约 113 KB）
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\build-package.ps1
 ```
 
-- 产物：`dist\纳英特M4e代码编写系统V3.1安装包.exe`（单文件安装程序，内含 30 个软件文件与《服务条款》全文）。
-- 安装流程：打开安装包先强制阅读《服务条款》，滚动到底后才能勾选同意；同意后安装到 `%LOCALAPPDATA%\纳英特M4e代码编写系统`，并在桌面创建快捷方式，全程不需要管理员权限。
-- 卸载：运行安装目录内的 `uninstall.bat`。
-- 安装器源码为 `tools\installer\Installer.cs`，用系统自带 .NET Framework 4 的 csc 编译，软件载荷以程序集资源内嵌。
-- `dist\build`、`dist\pkg` 为构建中间目录，不入库。
-- 首次运行新编译的安装包可能被杀毒软件提示拦截，选择允许即可。
+- 产物：`dist\纳英特M4e代码编写系统V3.1安装包.exe`；安装器源码 `tools\installer\Installer.cs`（系统自带 csc 编译，载荷内嵌、内存直解压）。
+- 流程：强制阅读《服务条款》→ 滚动到底解锁同意 → 安装到 `%LOCALAPPDATA%` 并建桌面快捷方式；卸载运行安装目录内 `uninstall.bat`。
 
-- 6 组典型路径的代码生成结果与 `tests/golden-codegen.json` 逐字比对（默认选项下与原实现完全一致）。
-- 关闭生成选项后校验 LCD / 蜂鸣不再输出。
-- 在 DOM 桩中按顺序加载全部模块，校验初始化、选点 → 规划、指标、步骤清单、Esc、主题切换、方案快照与 JSON 往返、引导标记、跨页方案队列。
-- 结构审计：两个页面的 ID 引用、`data-action` 处理器、图标符号与脚本/样式引用。
+### 重量安装程序（Electron 桌面版，约 78 MB）
+
+```powershell
+cd desktop; npm install          # 首次需联网
+powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1
+```
+
+- 产物：`dist\desktop\纳英特M4e代码编写系统V3.1安装程序.exe`（NSIS 标准向导：许可条款页 → 可选安装目录 → 开始菜单/桌面快捷方式，可在控制面板「应用和功能」中卸载）。
+- 桌面版把页面跑在 Electron 窗口里，《使用指南》《算法说明》等文档链接由系统默认程序打开。
+- 网络受限时：npm 镜像照常可用；Electron 运行时需存在于本地缓存（`%LOCALAPPDATA%\electron\Cache`），打包脚本已把工具链下载切到 npmmirror，并把 TMP/缓存重定向到 `dist\` 内避开杀软对系统目录写入的拦截。
+- `dist\`、`desktop\node_modules\`、`desktop\app\`、`desktop\license.rtf` 为构建产物，不入库。
+- 首次运行新编译的安装程序可能被杀毒软件提示拦截，选择允许即可。
 
 ## 使用要点
 

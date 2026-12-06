@@ -9,3 +9,6 @@ desktop.ini
 
 # 打包产物（由 tools/build-package.ps1 生成）
 dist/
+desktop/node_modules/
+desktop/app/
+desktop/license.rtf
