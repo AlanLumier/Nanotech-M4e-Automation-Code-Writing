@@ -33,6 +33,14 @@
         if (reachedBottom()) setUnlocked(true);
     }
 
+    // 平滑滚动动画期间 scrollTop 会滞后于 scroll 事件，滚轮/触屏时补一次延时复查
+    let settleTimer = null;
+    function scheduleSettle() {
+        if (!global.setTimeout) return;
+        if (settleTimer) global.clearTimeout(settleTimer);
+        settleTimer = global.setTimeout(onScroll, 120);
+    }
+
     M4E.termsGate = {
         // 绑定三个元素并复位为「锁定」；不依赖真实滚动事件，测试桩里也能安全调用
         install() {
@@ -40,7 +48,14 @@
             agreeBtn = el('agreeTerms');
             confirmBtn = el('confirmNotice');
             setUnlocked(false);
-            if (bodyEl && bodyEl.addEventListener) bodyEl.addEventListener('scroll', onScroll);
+            if (bodyEl && bodyEl.addEventListener) {
+                bodyEl.addEventListener('scroll', onScroll);
+                // 滚轮/触控板直接落在正文上时兜底复查
+                bodyEl.addEventListener('wheel', scheduleSettle);
+                bodyEl.addEventListener('touchmove', scheduleSettle);
+            }
+            // 首屏若内容不足一屏（无滚动条），延后按真实布局再判一次
+            scheduleSettle();
         },
         // 每次重新弹出条款时调用：回到顶部并重新锁定
         reset() {
