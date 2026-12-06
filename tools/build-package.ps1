@@ -31,13 +31,15 @@ Copy-Item '服务条款.txt' "$build\terms.txt"
 
 if (Test-Path $exe) { Remove-Item -Force $exe }
 & $csc /nologo /target:winexe /out:$exe `
-    /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.FileSystem.dll `
+    /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
+    /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll `
     "/resource:$build\payload.zip,payload.zip" "/resource:$build\terms.txt,terms.txt" `
     'tools\installer\Installer.cs'
 if ($LASTEXITCODE -ne 0) { throw "csc 编译失败（exit $LASTEXITCODE）" }
 
-# 自测：静默安装到临时目录（不建快捷方式），核对关键文件与条款可读
-$testDir = Join-Path $env:TEMP ("m4e_install_test_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+# 自测：静默安装到项目内临时目录（不建快捷方式），核对关键文件与条款可读
+$testDir = Join-Path $root 'dist\selftest'
+if (Test-Path $testDir) { Remove-Item -Recurse -Force $testDir }
 $env:M4E_INSTALL_DIR = $testDir
 $env:M4E_NO_SHORTCUT = '1'
 try {
@@ -50,7 +52,7 @@ try {
     foreach ($f in $required) {
         if (-not (Test-Path -LiteralPath (Join-Path $testDir $f))) { throw "安装结果缺少 $f" }
     }
-    $termsHead = (Get-Content -LiteralPath (Join-Path $testDir '服务条款.txt') -TotalCount 1)
+    $termsHead = (Get-Content -LiteralPath (Join-Path $testDir '服务条款.txt') -TotalCount 1 -Encoding UTF8)
     if ($termsHead -notmatch '服务条款') { throw '条款内容校验失败' }
     $count = (Get-ChildItem $testDir -Recurse -File).Count
     Write-Output "SELFTEST PASS: $count files, terms readable"

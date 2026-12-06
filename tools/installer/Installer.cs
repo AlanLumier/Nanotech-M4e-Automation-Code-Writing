@@ -48,17 +48,25 @@ internal static class Installer
                 "纳英特M4e代码编写系统");
         }
 
-        string tmpZip = Path.Combine(Path.GetTempPath(), "m4e_payload_" + Guid.NewGuid().ToString("N") + ".zip");
-        using (FileStream outp = File.Create(tmpZip))
-        using (Stream res = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
-            res.CopyTo(outp);
-
+        // 直接从内存资源解压到安装目录：不落临时文件，避开杀软对 Temp 写入的拦截
         if (Directory.Exists(target)) Directory.Delete(target, true);
-        ZipFile.ExtractToDirectory(tmpZip, target);
-        File.Delete(tmpZip);
+        using (Stream res = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
+        using (ZipArchive zip = new ZipArchive(res, ZipArchiveMode.Read))
+        {
+            foreach (ZipArchiveEntry entry in zip.Entries)
+            {
+                if (string.IsNullOrEmpty(entry.Name)) continue; // 目录条目无文件名，跳过
+                string dest = Path.Combine(target, entry.FullName.Replace('\\', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                entry.ExtractToFile(dest, true);
+            }
+        }
 
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("M4E_NO_SHORTCUT")))
-            CreateDesktopShortcut(target);
+        {
+            try { CreateDesktopShortcut(target); }
+            catch { /* 桌面受保护时跳过快捷方式，不影响安装结果 */ }
+        }
     }
 
     private static void CreateDesktopShortcut(string target)
