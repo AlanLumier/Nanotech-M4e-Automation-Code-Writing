@@ -1,0 +1,29 @@
+/* 方案与文档页：单列窄版式 */
+.more-main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 28px 56px;
+    display: grid;
+    gap: 16px;
+}
+
+.more-main .panel-head h2 { font-size: 14px; }
+
+.more-note {
+    margin: 0;
+    padding: 0 20px 12px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink-3);
+}
+
+.more-main .panel-actions { padding-bottom: 12px; }
+
+.more-main .doc-list { padding-bottom: 18px; }
+
+@media (max-width: 820px) {
+    .more-main { padding: 16px 14px 40px; }
+    .more-note { padding-left: 14px; padding-right: 14px; }
+    .more-main .panel-actions { padding-left: 14px; padding-right: 14px; }
+    .more-main .doc-list { padding-left: 14px; padding-right: 14px; }
+}

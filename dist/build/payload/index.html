@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Cpath d='M11 21V13l10 8v-8' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>纳英特M4e代码编写系统V3.1</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/tour.css">
+<script>
+/* 首屏前先按本地设置套用主题，避免深色模式下闪白 */
+(function () {
+    try {
+        var saved = localStorage.getItem('m4e.theme.v1');
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+            document.documentElement.dataset.theme = 'dark';
+            document.documentElement.style.colorScheme = 'dark';
+        }
+    } catch (err) {
+        /* 存储不可用时保持默认浅色 */
+    }
+})();
+</script>
+</head>
+<body>
+
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17M14.5 3.5v17"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V3.6"/><path d="M6 4.6h11l-2 3.4 2 3.4H6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.6"/><path d="M12 1.9v2.5M12 19.6v2.5M1.9 12h2.5M19.6 12h2.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.3-4.1 7-7.4 7-10.6A7 7 0 0 0 5 10.4C5 13.6 7.7 16.9 12 21z"/><circle cx="12" cy="10.3" r="2.4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.6h15"/><path d="M9.6 6.6V4.9h4.8v1.7"/><path d="M6.6 6.6 7.7 20h8.6l1.1-13.4"/><path d="M10.5 10.3v6.2M13.5 10.3v6.2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3.2a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.6 5.4 18.6 12 8.6 18.6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9.4 5.6v12.8M14.6 5.6v12.8"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.2 11a8 8 0 1 1 2.5 6.1"/><path d="M4.2 4.6V11h6.4"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17.2a8.2 8.2 0 1 1 16 0"/><path d="M12 17.2l4-4.1"/><circle cx="12" cy="17.2" r="1.4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.6h8.6M17.4 7.6H20M4 16.4h3.2M12 16.4h8"/><circle cx="15" cy="7.6" r="2.1"/><circle cx="9.6" cy="16.4" r="2.1"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2"/><rect x="10.1" y="10.1" width="3.8" height="3.8" rx="0.9"/><path d="M9.6 3.2v3.4M14.4 3.2v3.4M9.6 17.4v3.4M14.4 17.4v3.4M3.2 9.6h3.4M3.2 14.4h3.4M17.4 9.6h3.4M17.4 14.4h3.4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.2" height="11.2" rx="2.2"/><path d="M15.2 6.6V5.6a2 2 0 0 0-2-2H5.6a2 2 0 0 0-2 2v7.6a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.6h10.4L19.4 8.6V18a1.6 1.6 0 0 1-1.6 1.6H6A1.6 1.6 0 0 1 4.4 18V6.2A1.6 1.6 0 0 1 6 4.6z"/><path d="M8 4.6v4.8h6V4.6"/><path d="M8.4 19.6v-5.2h7.2v5.2"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.6 13.7 9l5.4 1.8-5.4 1.8L12 18 10.3 12.6 4.9 10.8 10.3 9z"/><path d="M18.4 16.2v2.6M17.1 17.5h2.6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6 9.6 17.4 19.2 6.9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.9 20.8 20H3.2z"/><path d="M12 9.6v4.3"/><path d="M12 17h0.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.4"/><path d="M12 7.9h0.01"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 8 4.6 12l4 4M15.4 8l4 4-4 4"/><path d="M13.6 5.4 10.4 18.6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.6 12S6.1 6 12 6s9.4 6 9.4 6-3.5 6-9.4 6-9.4-6-9.4-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="8.2" width="14" height="11" rx="3"/><path d="M12 4.6v3.6"/><circle cx="12" cy="3.6" r="1.3"/><path d="M9.6 12.6v1.6M14.4 12.6v1.6"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.4" width="14" height="17.2" rx="2.6"/><path d="M8.4 7.9h7.2"/><path d="M9 12.4h0.01M12 12.4h0.01M15 12.4h0.01M9 16h0.01M12 16h0.01M15 16h0.01"/></symbol>
+</svg>
+
+<header class="app-bar">
+    <div class="app-bar-inner">
+        <div class="brand">
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-bot"></use></svg></span>
+            <div class="brand-text">
+                <h1>纳英特 M4e 代码编写系统</h1>
+                <span class="brand-meta">路径规划 · 代码生成</span>
+            </div>
+            <span class="version-chip">V3.1</span>
+        </div>
+        <div class="app-bar-actions">
+            <a class="nav-link nav-link-accent" id="navDocs" href="more.html"><svg class="icon" aria-hidden="true"><use href="#i-save"></use></svg>方案与文档</a>
+            <button type="button" class="icon-btn" id="themeToggle" data-action="toggle-theme" aria-label="切换深浅色" title="切换深浅色">
+                <svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="app">
+    <div class="layout">
+        <div class="column-main">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>路径规划</h2>
+                    <span class="panel-hint">点击路口设置点位 · Esc 退出选点</span>
+                </div>
+
+                <div class="toolbar">
+                    <div class="segmented" role="group" aria-label="点位模式">
+                        <button type="button" class="btn" id="btnStart" data-action="mode-start" data-mode="start">
+                            <svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg>起点
+                        </button>
+                        <button type="button" class="btn" id="btnEnd" data-action="mode-end" data-mode="end">
+                            <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>终点
+                        </button>
+                        <button type="button" class="btn" id="btnWaypoint" data-action="mode-waypoint" data-mode="waypoint">
+                            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>途经点
+                        </button>
+                    </div>
+                    <span class="toolbar-divider" aria-hidden="true"></span>
+                    <button type="button" class="btn btn-quiet" data-action="clear-all">
+                        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>清除
+                    </button>
+                    <label class="switch switch-inline" title="规划后逐段画出路线">
+                        <input type="checkbox" id="optDraw" data-option="drawPath" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-title">绘制动画</span>
+                    </label>
+                    <span class="toolbar-spacer"></span>
+                    <button type="button" class="btn btn-primary" data-action="plan-route">
+                        <svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>规划路线
+                    </button>
+                </div>
+
+                <div class="canvas">
+                    <div class="canvas-inner">
+                        <div id="grid" class="grid"></div>
+                    </div>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric metric-start"><span class="metric-label">起点</span><span class="metric-value" id="startValue">未选</span></div>
+                    <div class="metric metric-end"><span class="metric-label">终点</span><span class="metric-value" id="endValue">未选</span></div>
+                    <div class="metric metric-waypoint"><span class="metric-label">途经点</span><span class="metric-value" id="waypointValue">0</span></div>
+                    <div class="metric"><span class="metric-label">步数</span><span class="metric-value" id="stepValue">—</span></div>
+                    <div class="metric"><span class="metric-label">转向</span><span class="metric-value" id="turnValue">—</span></div>
+                    <div class="metric"><span class="metric-label">预估耗时</span><span class="metric-value" id="estimateValue">—</span></div>
+                </div>
+
+                <div class="anim-bar">
+                    <button type="button" class="btn btn-sm" id="playBtn" data-action="toggle-play" disabled>
+                        <svg class="icon icon-solid" aria-hidden="true"><use href="#i-play"></use></svg><span id="playLabel">播放</span>
+                    </button>
+                    <button type="button" class="btn btn-sm" id="resetBtn" data-action="reset-animation" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>重置
+                    </button>
+                    <span class="field-inline">
+                        速度
+                        <select id="animSpeed">
+                            <option value="0.9">慢速</option>
+                            <option value="1.4">中速</option>
+                            <option value="1.9">快速</option>
+                        </select>
+                    </span>
+                    <button type="button" class="btn btn-sm" data-action="toggle-robot">
+                        <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>显示 / 隐藏
+                    </button>
+                    <span class="anim-status" id="animStatus"></span>
+                    <div class="anim-progress-row">
+                        <div class="anim-progress" id="animProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="播放进度">
+                            <span class="anim-progress-bar" id="animProgressBar"></span>
+                        </div>
+                        <span class="anim-percent" id="progressValue">0%</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>步骤与代码</h2>
+                    <span class="panel-hint">点击步骤可定位代码行</span>
+                    <div class="code-actions">
+                        <button type="button" class="btn btn-sm" data-action="copy-code">
+                            <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>复制代码
+                        </button>
+                    </div>
+                </div>
+                <div class="output-grid">
+                    <div class="output-steps">
+                        <div class="subhead"><span>步骤清单</span><span id="stepCount">共 0 条</span></div>
+                        <div class="step-list" id="stepList">
+                            <p class="empty-state">尚未规划路线</p>
+                        </div>
+                    </div>
+                    <div class="output-code">
+                        <div class="subhead"><span>C 语言代码</span><span class="code-file">main.c</span></div>
+                        <pre class="code-block" id="codeOutput">// 请先规划路线</pre>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="column-side">
+            <section class="panel" id="panelParams">
+                <div class="panel-head">
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>场地与运动参数</h2>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label class="field-label" for="rows">行（路口）</label>
+                        <input type="number" id="rows" min="2" max="10" value="7">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="cols">列（路口）</label>
+                        <input type="number" id="cols" min="2" max="10" value="7">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="robotSpeed">速度</label>
+                        <select id="robotSpeed">
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="60" selected>60</option>
+                            <option value="70">70</option>
+                            <option value="80">80</option>
+                            <option value="90">90</option>
+                            <option value="100">100（不建议）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="initialDirection">初始朝向</label>
+                        <select id="initialDirection">
+                            <option value="0">上</option>
+                            <option value="1">右</option>
+                            <option value="2">下</option>
+                            <option value="3">左</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="motorPort2">左电机</label>
+                        <select id="motorPort2">
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="motorPort3">右电机</label>
+                        <select id="motorPort3">
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="panel-actions">
+                    <button type="button" class="btn" data-action="generate-grid">
+                        <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>生成场地
+                    </button>
+                    <button type="button" class="btn" data-action="load-sample">
+                        <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>示例路线
+                    </button>
+                    <button type="button" class="btn" data-action="reset-settings">
+                        <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>恢复默认
+                    </button>
+                </div>
+                <p class="field-note">行、列填写路口数减一，修改尺寸会清空当前点位；参数自动保存在本机。</p>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>代码生成选项</h2>
+                </div>
+                <div class="option-list">
+                    <label class="switch">
+                        <input type="checkbox" id="optLcd" data-option="lcd" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-text"><span class="switch-title">LCD 文案</span><span class="switch-desc">开机与完成时的屏幕提示</span></span>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="optBeep" data-option="beep" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-text"><span class="switch-title">蜂鸣提示</span><span class="switch-desc">到达终点的提示音</span></span>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="optSprint" data-option="sprint" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-text"><span class="switch-title">终点冲刺</span><span class="switch-desc">停稳前的短冲刺段</span></span>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="optEstimate" data-option="estimate" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-text"><span class="switch-title">耗时注释</span><span class="switch-desc">在代码里输出预估耗时行</span></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-gauge"></use></svg>灰度阈值</h2>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label class="field-label" for="hd0">HD0</label>
+                        <input type="number" id="hd0" value="545">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="hd1">HD1</label>
+                        <input type="number" id="hd1" value="665">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="hd2">HD2</label>
+                        <input type="number" id="hd2" value="450">
+                    </div>
+                </div>
+                <div class="calc">
+                    <input type="number" id="calcValue1" value="0" placeholder="数值 A" aria-label="数值 A">
+                    <span class="calc-op">A + B ÷ 2</span>
+                    <input type="number" id="calcValue2" value="0" placeholder="数值 B" aria-label="数值 B">
+                </div>
+                <div class="calc-output" id="calcResult">结果将在这里显示</div>
+                <div class="calc-actions">
+                    <button type="button" class="btn btn-sm" data-action="calculate">
+                        <svg class="icon" aria-hidden="true"><use href="#i-calc"></use></svg>计算
+                    </button>
+                    <button type="button" class="btn btn-sm" data-action="insert-result">插入结果</button>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>驱动模块</h2>
+                </div>
+                <ul class="module-list">
+                    <li class="module-item"><span class="module-code">GT</span><span class="module-text"><span class="module-name">路口直行</span><span class="module-args">路口数 · 速度 · 预转</span></span></li>
+                    <li class="module-item"><span class="module-code">ST</span><span class="module-text"><span class="module-name">路口停止</span><span class="module-args">路口数 · 速度</span></span></li>
+                    <li class="module-item"><span class="module-code">RT</span><span class="module-text"><span class="module-name">路口右转</span><span class="module-args">路口数 · 速度 · 预转 · 转弯</span></span></li>
+                    <li class="module-item"><span class="module-code">LT</span><span class="module-text"><span class="module-name">路口左转</span><span class="module-args">路口数 · 速度 · 预转 · 转弯</span></span></li>
+                    <li class="module-item"><span class="module-code">OR</span><span class="module-text"><span class="module-name">原地右转</span><span class="module-args">路口数 · 速度 · 转弯</span></span></li>
+                    <li class="module-item"><span class="module-code">OL</span><span class="module-text"><span class="module-name">原地左转</span><span class="module-args">路口数 · 速度 · 转弯</span></span></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card guide-card">
+        <div class="modal-head">
+            <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+            <h2 id="guideTitle">第一次用？先看一遍再动手</h2>
+        </div>
+        <div class="modal-body">
+            <p class="guide-lead">大约 1 分钟，按顺序讲清楚：参数怎么填、点位怎么点、代码从哪复制。</p>
+            <ul class="guide-points">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>场地参数与电机端口怎么对</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>起点 / 途经点 / 终点怎么点</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>步骤清单、代码联动与播放预览</span></li>
+            </ul>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" data-action="guide-later">先自己看看</button>
+            <button type="button" class="btn btn-primary" data-action="guide-start">开始引导</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+    <div class="modal-card done-card">
+        <div class="modal-body done-body">
+            <span class="done-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <h2 id="doneTitle">引导完成</h2>
+            <p class="done-text">参数、点位、规划、步骤与代码都走过一遍了。<br>接下来直接动手，或先载入一条示例路线。</p>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn btn-primary" data-action="close-done">开始使用</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="modal-card">
+        <div class="modal-head">
+            <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg></span>
+            <h2 id="noticeTitle">更新内容 · V3.1</h2>
+        </div>
+        <div class="modal-body">
+            <ul class="modal-list">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>优化：首页版式重排，指标条精简为 6 项，起点 / 终点 / 途经点与画布点位同色对应</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>优化：播放进度并入播放条，进度条右侧直接显示百分比读数</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>优化：驱动模块列表改为徽章 + 两行文字结构，窄栏下不再拥挤</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>新增：安装包内附「服务条款」，安装即视为阅读并同意条款内容</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>其他更新内容详见更新手册（附属于文件夹「更新手册.txt」中）</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>如有发现 BUG 或有疑问，欢迎致电至 195④⑧0②63五2！</span></li>
+            </ul>
+        </div>
+        <div class="modal-foot notice-foot">
+            <label class="remember">
+                <input type="checkbox" id="noticeDontShow">
+                <span>不再提醒</span>
+            </label>
+            <button type="button" class="btn btn-primary" data-action="close-notice">确定</button>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/core/utils.js"></script>
+<script src="assets/js/core/state.js"></script>
+<script src="assets/js/core/toast.js"></script>
+<script src="assets/js/core/settings.js"></script>
+<script src="assets/js/core/theme.js"></script>
+<script src="assets/js/planner.js"></script>
+<script src="assets/js/codegen.js"></script>
+<script src="assets/js/grid.js"></script>
+<script src="assets/js/code-view.js"></script>
+<script src="assets/js/animation.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/onboarding.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

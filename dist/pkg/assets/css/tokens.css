@@ -1,0 +1,101 @@
+/* 设计变量：颜色、圆角、阴影、字体；暗色主题在这里整组覆盖 */
+:root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --line: #e6eaf0;
+    --line-strong: #d5dce6;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #7c8798;
+    --accent: #2f6bff;
+    --accent-soft: #eef3ff;
+    --start: #0f9f6e;
+    --start-soft: #e7f6ef;
+    --end: #e5484d;
+    --end-soft: #fdecec;
+    --waypoint: #f0a020;
+    --waypoint-soft: #fdf3e2;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 34px -30px rgba(15, 23, 42, 0.4);
+    --shadow-pop: 0 24px 48px -24px rgba(15, 23, 42, 0.45);
+    --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+    --canvas-bg: #fbfcfe;
+    --canvas-dot: rgba(15, 23, 42, 0.07);
+    --grid-bg: #ffffff;
+    --grid-line: #e6ebf2;
+    --grid-border: #d3dbe6;
+    --pin: #b7c2d1;
+    --pin-ring: #ffffff;
+    --coord: #a9b3c1;
+    --coord-hover: #8b96a6;
+    --robot-bg: #111827;
+    --robot-ink: #ffffff;
+    --hover-border: #bfc9d8;
+    --code-bg: #0c1119;
+    --code-ink: #c9d5e6;
+    --code-scroll: #2c3a4d;
+    --overlay: rgba(10, 17, 30, 0.45);
+    --ring: rgba(47, 107, 255, 0.42);
+}
+
+:root[data-theme="dark"] {
+    --bg: #0b0f15;
+    --surface: #141a23;
+    --surface-soft: #1a2230;
+    --line: #232d3b;
+    --line-strong: #2f3b4d;
+    --ink: #e7eef7;
+    --ink-2: #b6c3d4;
+    --ink-3: #8593a6;
+    --accent: #6c9bff;
+    --accent-soft: #1a2740;
+    --start: #34c58f;
+    --start-soft: #14291f;
+    --end: #ff7b80;
+    --end-soft: #2c1a1c;
+    --waypoint: #e8ab3c;
+    --waypoint-soft: #2a2113;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 36px -30px rgba(0, 0, 0, 0.9);
+    --shadow-pop: 0 24px 48px -22px rgba(0, 0, 0, 0.85);
+
+    --canvas-bg: #0f141c;
+    --canvas-dot: rgba(255, 255, 255, 0.06);
+    --grid-bg: #131a24;
+    --grid-line: #222c3a;
+    --grid-border: #2b3646;
+    --pin: #46536a;
+    --pin-ring: #131a24;
+    --coord: #67758a;
+    --coord-hover: #8d9bb0;
+    --robot-bg: #e7eef7;
+    --robot-ink: #0b0f15;
+    --hover-border: #3a4860;
+    --code-bg: #070a10;
+    --code-ink: #c9d5e6;
+    --code-scroll: #26313f;
+    --overlay: rgba(0, 0, 0, 0.55);
+    --ring: rgba(108, 155, 255, 0.55);
+}
+
+/* 主题切换的圆形扩散转场；浏览器不支持 View Transitions 时直接切换 */
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root) {
+        animation: theme-reveal 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    @keyframes theme-reveal {
+        from { clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0%)); }
+        to { clip-path: circle(140% at var(--reveal-x, 50%) var(--reveal-y, 0%)); }
+    }
+}
