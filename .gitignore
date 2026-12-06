@@ -6,3 +6,6 @@ desktop.ini
 # 临时与日志文件
 *.tmp
 *.log
+
+# 打包产物（由 tools/build-package.ps1 生成）
+dist/

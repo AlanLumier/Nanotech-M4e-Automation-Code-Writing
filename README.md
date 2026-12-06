@@ -80,6 +80,19 @@ tests/golden-codegen.json       代码生成基线
 node tests/verify.js
 ```
 
+## 打包发布（V3.1 起）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build-package.ps1
+```
+
+- 产物：`dist\纳英特M4e代码编写系统V3.1安装包.exe`（单文件安装程序，内含 30 个软件文件与《服务条款》全文）。
+- 安装流程：打开安装包先强制阅读《服务条款》，滚动到底后才能勾选同意；同意后安装到 `%LOCALAPPDATA%\纳英特M4e代码编写系统`，并在桌面创建快捷方式，全程不需要管理员权限。
+- 卸载：运行安装目录内的 `uninstall.bat`。
+- 安装器源码为 `tools\installer\Installer.cs`，用系统自带 .NET Framework 4 的 csc 编译，软件载荷以程序集资源内嵌。
+- `dist\build`、`dist\pkg` 为构建中间目录，不入库。
+- 首次运行新编译的安装包可能被杀毒软件提示拦截，选择允许即可。
+
 - 6 组典型路径的代码生成结果与 `tests/golden-codegen.json` 逐字比对（默认选项下与原实现完全一致）。
 - 关闭生成选项后校验 LCD / 蜂鸣不再输出。
 - 在 DOM 桩中按顺序加载全部模块，校验初始化、选点 → 规划、指标、步骤清单、Esc、主题切换、方案快照与 JSON 往返、引导标记、跨页方案队列。
