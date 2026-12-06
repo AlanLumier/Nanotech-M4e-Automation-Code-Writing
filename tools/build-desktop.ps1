@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location (Join-Path $root 'desktop')
 $proj = Join-Path $root 'dist'
-$outDir = Join-Path $proj 'desktop2'
+$outDir = Join-Path $proj 'desktop3'
 
 # 1) 刷新应用本体副本
 $appDir = 'app'

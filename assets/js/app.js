@@ -459,10 +459,20 @@
     }
 
     // ---------- 事件 ----------
+    function openNotice() {
+        $('noticeModal').classList.add('is-open');
+        // 每次打开把条款滚回顶部并重新锁定两个按钮
+        if (M4E.termsGate) M4E.termsGate.reset();
+    }
+
     function closeNotice() {
-        const box = $('noticeDontShow');
-        writeFlag(NOTICE_HIDDEN_KEY, !!(box && box.checked));
         $('noticeModal').classList.remove('is-open');
+    }
+
+    function agreeTerms() {
+        writeFlag(NOTICE_HIDDEN_KEY, true);
+        $('noticeModal').classList.remove('is-open');
+        toast.show('已同意《服务条款》，可在「方案与文档」页重新查看', 'success');
     }
 
     const ACTIONS = {
@@ -518,12 +528,13 @@
             if (document.body) document.body.classList.remove('is-first-run');
             M4E.onboarding.markSeen();
             toast.show('随时可在「方案与文档」页重新开启引导', 'info', 3800);
-            $('noticeModal').classList.add('is-open');
+            openNotice();
         },
         'close-done': () => {
             $('doneModal').classList.remove('is-open');
         },
-        'close-notice': closeNotice
+        'close-notice': closeNotice,
+        'agree-terms': agreeTerms
     };
 
     function bindEvents() {
@@ -600,6 +611,7 @@
         generateGrid({ silent: true });
         bindEvents();
         calculate({ silent: true });
+        if (M4E.termsGate) M4E.termsGate.install();
         // 首次进入先弹询问框；方案页重置后只有刷新才重新询问
         const onboarding = M4E.onboarding;
         const pendingReset = onboarding && onboarding.hasResetPending();
@@ -623,9 +635,7 @@
             $('guideModal').classList.add('is-open');
             if (document.body) document.body.classList.add('is-first-run');
         } else if (noticeOpen || (!pendingReset && !forceStart && !noticeHidden)) {
-            const box = $('noticeDontShow');
-            if (box) box.checked = noticeHidden;
-            $('noticeModal').classList.add('is-open');
+            openNotice();
         }
 
         if (forceStart) onboarding.start();

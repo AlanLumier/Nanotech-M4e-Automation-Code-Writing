@@ -435,27 +435,44 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
 
 .done-card .modal-foot { justify-content: center; }
 
-/* 更新弹窗：左下角「不再提醒」 */
-.notice-foot {
-    justify-content: space-between;
-    align-items: center;
+/* 服务条款弹窗：卡片更高，正文独立滚动到底才解锁按钮 */
+.notice-card {
+    width: 720px;
+    max-height: 88vh;
 }
 
-.remember {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.terms-body {
+    max-height: 58vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 24px 8px;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
+.terms-body h3 { font-size: 15px; color: var(--ink); margin: 2px 0 10px; }
+.terms-body h4 { font-size: 13px; color: var(--ink); margin: 16px 0 6px; }
+.terms-body p { margin: 0 0 8px; }
+.terms-body .terms-lead { color: var(--ink-3); }
+.terms-body.is-complete { border-bottom-color: var(--start); }
+
+/* 未读到底时的引导条；滚动到底由 is-complete 触发淡出 */
+.terms-hint {
+    margin: 6px 24px 0;
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--waypoint-soft);
+    color: #b3760a;
     font-size: 12px;
-    color: var(--ink-3);
-    cursor: pointer;
-    user-select: none;
+    text-align: center;
 }
 
-.remember input {
-    width: 14px;
-    height: 14px;
-    accent-color: var(--accent);
-    cursor: pointer;
+.notice-card .terms-body.is-complete ~ .terms-hint { display: none; }
+
+.notice-foot {
+    justify-content: flex-end;
+    align-items: center;
 }
 
 /* 工具栏里的紧凑开关 */

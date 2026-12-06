@@ -768,29 +768,6 @@ select:focus {
     overflow-y: auto;
 }
 
-.modal-list {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 12px;
-}
-
-.modal-list li {
-    display: flex;
-    gap: 10px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--ink-2);
-}
-
-.modal-list .icon {
-    width: 15px;
-    height: 15px;
-    margin-top: 3px;
-    color: var(--ink-3);
-    flex: none;
-}
-
 .modal-foot {
     display: flex;
     justify-content: flex-end;

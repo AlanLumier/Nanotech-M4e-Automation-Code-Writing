@@ -28,6 +28,7 @@ const SCRIPT_ORDER = [
     'assets/js/export.js',
     'assets/js/samples.js',
     'assets/js/onboarding.js',
+    'assets/js/terms.js',
     'assets/js/app.js'
 ];
 
@@ -256,16 +257,15 @@ try {
     if (!seenEnv.elements.guideModal.classList.contains('is-open')) pass('引导已完成时不再弹询问框');
     else fail('引导已完成时仍弹询问框');
 
-    // 勾选「不再提醒」后关闭
-    seenEnv.elements.noticeDontShow.checked = true;
-    const closeNoticeBtn = makeElement('button');
-    closeNoticeBtn.dataset.action = 'close-notice';
-    seenEnv.handlers.click({ target: closeNoticeBtn });
+    // 同意条款：写入不再显示标记并关闭
+    const agreeBtn = makeElement('button');
+    agreeBtn.dataset.action = 'agree-terms';
+    seenEnv.handlers.click({ target: agreeBtn });
     if (seenEnv.sandbox.localStorage.getItem('m4e.notice.hidden.v1') === '1'
         && !seenEnv.elements.noticeModal.classList.contains('is-open')) {
-        pass('勾选「不再提醒」后记录并关闭');
+        pass('同意条款后记录不再显示并关闭');
     } else {
-        fail('「不再提醒」未生效');
+        fail('同意条款未生效');
     }
 } catch (err) {
     fail('引导完成分支异常：' + err.message);
@@ -291,8 +291,13 @@ try {
     });
     if (reopenEnv.elements.noticeModal.classList.contains('is-open')) pass('方案页入口可重新打开更新预览');
     else fail('方案页入口未能打开更新预览');
-    if (reopenEnv.elements.noticeDontShow.checked) pass('重新打开时保留「不再提醒」勾选状态');
-    else fail('重新打开时未保留勾选状态');
+    // 重新打开时条款处于锁定态，滚动到底后解锁两个按钮
+    const gate = reopenEnv.sandbox.M4E.termsGate;
+    const lockedBefore = reopenEnv.elements.agreeTerms.disabled && reopenEnv.elements.confirmNotice.disabled;
+    gate.unlock();
+    const unlockedAfter = reopenEnv.elements.agreeTerms.disabled === false && reopenEnv.elements.confirmNotice.disabled === false;
+    if (lockedBefore && unlockedAfter) pass('条款滚动门默认锁定，读到底后解锁');
+    else fail('条款滚动门状态异常：locked=' + lockedBefore + ' unlocked=' + unlockedAfter);
 } catch (err) {
     fail('更新预览开关分支异常：' + err.message);
 }
