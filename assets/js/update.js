@@ -7,7 +7,8 @@
     const CURRENT = '3.3.3';
     const AUTO_KEY = 'm4e.update.auto.v1';
     const REPO = 'AlanLumier/Nanotech-M4e-Automation-Code-Writing';
-    const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
+    const RAW_URL = 'https://cdn.jsdelivr.net/gh/' + REPO + '@main/version.json';
+    const RAW_FALLBACK = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
     const API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
 
     const state = { latest: null, notes: [], download: '', checked: false, error: '', busy: false };

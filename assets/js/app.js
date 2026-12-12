@@ -466,7 +466,9 @@
     }
 
     function closeNotice() {
+        writeFlag(TERMS_ACCEPTED_KEY, true);
         $('noticeModal').classList.remove('is-open');
+        continueAfterTerms();
     }
 
     function continueAfterTerms() {

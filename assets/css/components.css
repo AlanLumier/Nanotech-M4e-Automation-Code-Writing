@@ -706,3 +706,7 @@ button.doc-link {
 
 /* 弹窗统一置顶 */
 .modal { z-index: 9000; }
+
+/* 弹窗强制最顶层 */
+.modal { z-index: 12000 !important; }
+.tour-mask, .tour-card { z-index: 11000 !important; }

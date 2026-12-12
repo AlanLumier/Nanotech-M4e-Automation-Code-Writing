@@ -7,10 +7,6 @@ const { fileURLToPath } = require('url');
 const logFile = path.join(path.dirname(process.execPath), 'startup.log');
 function log(msg) { try { fs.appendFileSync(logFile, new Date().toISOString() + ' ' + msg + '\n'); } catch (e) { /* 忽略 */ } }
 
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('disable-gpu');
-app.commandLine.appendSwitch('disable-gpu-compositing');
-app.commandLine.appendSwitch('no-sandbox');
 log('boot');
 
 process.on('uncaughtException', (err) => { log('uncaught ' + (err && err.stack)); try { dialog.showErrorBox('启动失败', String(err)); } catch (e) {} });
@@ -19,7 +15,7 @@ function createWindow() {
     const win = new BrowserWindow({
         width: 1360, height: 900, minWidth: 1080, minHeight: 720,
         autoHideMenuBar: true, backgroundColor: '#f4f6f9', show: false,
-        webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: false }
+        webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
     });
     Menu.setApplicationMenu(null);
     win.once('ready-to-show', () => { win.show(); log('shown'); });

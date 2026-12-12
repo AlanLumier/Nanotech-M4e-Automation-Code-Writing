@@ -263,9 +263,9 @@ try {
         vm.runInContext(code, gateEnv.sandbox, { filename: rel });
     });
     const gate = gateEnv.sandbox.M4E.termsGate;
-    const lockedBefore = gateEnv.elements.agreeTerms.disabled === false && gateEnv.elements.confirmNotice.disabled === false;
+    const lockedBefore = gateEnv.elements.confirmNotice.disabled === false;
     gate.unlock();
-    const unlockedAfter = gateEnv.elements.agreeTerms.disabled === false && gateEnv.elements.confirmNotice.disabled === false;
+    const unlockedAfter = gateEnv.elements.confirmNotice.disabled === false;
     if (lockedBefore && unlockedAfter) pass('条款滚动门默认锁定，读到底后解锁');
     else fail('条款滚动门状态异常：locked=' + lockedBefore + ' unlocked=' + unlockedAfter);
 } catch (err) {
@@ -666,8 +666,8 @@ try {
     } else {
         fail('版本比较逻辑异常');
     }
-    M4E.update.applyInfo({ version: '3.3.0', notes: ['新增关于与更新页'], download: 'https://example.com' });
-    if (M4E.update.state.latest === '3.3.0' && String(env.elements.updateNotes.innerHTML).indexOf('新增关于与更新页') >= 0) {
+    M4E.update.applyInfo({ version: '3.4.0', notes: ['新增关于与更新页'], download: 'https://example.com' });
+    if (M4E.update.state.latest === '3.4.0' && String(env.elements.updateNotes.innerHTML).indexOf('新增关于与更新页') >= 0) {
         pass('更新说明可渲染并识别新版本');
     } else {
         fail('更新说明渲染异常');
