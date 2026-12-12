@@ -97,7 +97,7 @@ npm install                     # 首次需联网
 powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1
 ```
 
-- 产物：`dist\desktop\纳英特M4e代码编写系统V3.1安装程序.exe`（NSIS 向导：许可条款 → 安装目录 → 快捷方式，可在「应用和功能」卸载）。
+- 产物：`dist\desktop\纳英特M4e代码编写系统V3.1安装程序.exe`，构建成功后脚本会再复制一份到仓库根目录（即当前文件夹），直接双击即可进入安装向导。
 - 许可页来源：脚本把 `服务条款.txt` 转成 RTF 写入 `desktop\build\license.rtf`（即 buildResources）。`nsis.license` 是相对 buildResources 解析的——V3.1 早期版本写到 `desktop\license.rtf`，NSIS 找不到许可页导致打包失败，现已修正。
 - 缓存与临时目录重定向到仓库内 `.cache\`（`ELECTRON_BUILDER_CACHE`、`TMP`），不写系统目录；`.cache\`、`dist\`、`desktop\app\`、`desktop\node_modules\` 均不入库。
 - 打包脚本直接调用 `node node_modules/electron-builder/cli.js`，不经过 npx 包装，少一层子进程。

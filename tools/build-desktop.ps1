@@ -106,9 +106,13 @@ if ($LASTEXITCODE -ne 0) { throw "electron-builder --prepackaged 失败（exit $
 $installer = Get-ChildItem (Join-Path $outDir '*安装程序*.exe') | Select-Object -First 1
 if (-not $installer) { throw '未生成安装程序' }
 
-# 9) 成品补签
+# 9) 成品补签，并复制一份到仓库根目录，方便直接双击安装
 $r2 = Set-AuthenticodeSignature -FilePath $installer.FullName -Certificate $cert
 Write-Output "安装程序签名: $($r2.Status) cert=$([bool]$r2.SignerCertificate)"
+
+$rootCopy = Join-Path $root $installer.Name
+Copy-Item $installer.FullName $rootCopy -Force
+Write-Output "安装程序已复制到根目录: $rootCopy"
 
 Get-Item $installer.FullName | Select-Object FullName, Length
 Write-Output 'OK: 安装程序已生成（含图标、版本信息、自签名、服务条款许可页）。'

@@ -7,12 +7,15 @@ desktop.ini
 *.tmp
 *.log
 
-# 打包产物（由 tools/build-package.ps1 生成）
+# 打包产物（由 tools/build-desktop.ps1 生成）
 dist/
 desktop/node_modules/
 desktop/app/
-desktop/license.rtf
+desktop/build/license.rtf
 
 # 打包缓存与临时构建目录
 .cache/
 .build/
+
+# 根目录的安装程序副本（构建产物，不入库）
+纳英特M4e代码编写系统V3.1安装程序.exe
