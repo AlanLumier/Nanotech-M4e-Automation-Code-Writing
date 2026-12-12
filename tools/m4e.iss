@@ -7,6 +7,7 @@ DefaultGroupName=纳英特M4e代码编写系统
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 DisableDirPage=no
+AllowNoIcons=yes
 OutputDir=C:\Users\19577\Desktop\Nanotech M4e Automation Code Writing\dist
 OutputBaseFilename=纳英特M4e代码编写系统安装程序
 SetupIconFile=C:\Users\19577\Desktop\Nanotech M4e Automation Code Writing\tools\icon.ico
