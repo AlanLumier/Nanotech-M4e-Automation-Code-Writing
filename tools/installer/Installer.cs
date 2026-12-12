@@ -54,14 +54,20 @@ static class Installer
 
     static void KillRunning()
     {
+        int self = Process.GetCurrentProcess().Id;
         try
         {
             foreach (Process p in Process.GetProcesses())
             {
                 try
                 {
-                    if (p.ProcessName.IndexOf("纳英特", StringComparison.Ordinal) >= 0 ||
-                        p.ProcessName.StartsWith("Uninstall", StringComparison.OrdinalIgnoreCase))
+                    if (p.Id == self) continue;
+                    string name = p.ProcessName;
+                    // 只结束主程序与卸载器，绝不能误杀安装器自身（安装器名字里同样含“纳英特”）
+                    bool target = string.Equals(name, AppName, StringComparison.Ordinal)
+                        || name.StartsWith("Uninstall " + AppName, StringComparison.Ordinal)
+                        || string.Equals(name, "Uninstall", StringComparison.OrdinalIgnoreCase);
+                    if (target)
                     {
                         p.Kill();
                         p.WaitForExit(3000);
