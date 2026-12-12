@@ -105,6 +105,18 @@ powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1
 - 安装程序在安装前会强制结束旧版主程序与卸载器（`tools/installer.nsh` 的 `customInit`），避免旧卸载器被占用导致「不能打开要写入的文件」；若仍失败，删除 `%LOCALAPPDATA%\Programs\nanotech-m4e-code-writer` 后重试。
 - 安装包使用自签证书签名，首次运行可能被 SmartScreen 提示，选择「仍要运行」即可。
 
+## 安装被 SmartScreen / Defender 拦截时
+
+- **“Windows 已保护你的电脑 / 无法识别发布者”**：安装包没有受信任 CA 签发的代码签名证书，属于 Windows 对新程序的信誉提示，不代表文件被感染。
+  - 点「更多信息 → 仍要运行」可继续安装；
+  - 想彻底去掉“未知发布者”，先把 `tools\m4e-codesign.cer` 导入本机信任存储：`powershell -ExecutionPolicy Bypass -File tools\trust-publisher.ps1`（会弹一次安全警告，点「是」），之后发布者显示为证书名称；
+  - 要在**所有电脑**上去掉提示，只能购买受信任的代码签名证书（OV/EV）重新签名。
+- **“不能打开要写入的文件 …Uninstall …exe”**：旧卸载器进程占用文件。运行 `powershell -ExecutionPolicy Bypass -File tools\install-local.ps1`，它会解除文件锁定、结束旧进程、清理残留目录、尝试添加 Defender 排除项再启动安装。
+- **实在装不上**：直接用免安装包，二选一：
+  - `纳英特M4e代码编写系统V3.1-便携版.zip`（解压后双击 exe，功能与安装版一致）；
+  - `纳英特M4e代码编写系统V3.1-网页版.zip`（解压后双击 index.html，用浏览器打开，零安装）。
+- Defender 若确实报毒，可在「Windows 安全中心 → 病毒和威胁防护 → 保护历史记录」确认文件名与路径：本项目安装包只包含 Electron 运行时、app.asar 与许可页；把样本提交到 Microsoft 误报反馈可加速解除。
+
 ## 使用要点
 
 - 行 / 列填写的是路口数减一：实际 7×7 场地应填 6×6；改尺寸会清空当前点位。
