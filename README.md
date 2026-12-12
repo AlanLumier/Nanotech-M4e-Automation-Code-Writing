@@ -90,20 +90,20 @@ node tests/verify.js
 - DOM 桩中加载全部模块：初始化、条款优先 → 同意 → 引导询问、选点 → 规划、指标、步骤、逐段绘制、播放/暂停、Esc、主题、方案快照与 JSON 往返、引导标记。
 - 结构审计：首页 ID / `data-action` / 图标符号 / 脚本与样式引用；确认 `more.html` 已移除。
 
-## 打包桌面安装程序（Electron + NSIS）
+## 打包单个安装程序（推荐）
 
 ```powershell
 cd desktop
-npm install                     # 首次需联网
-powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1
+npm install
+powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1   # 1) 生成 Electron 载荷
+powershell -ExecutionPolicy Bypass -File ..\tools\build-package.ps1   # 2) 打成单文件 EXE
 ```
 
-- 产物：`dist\desktop\纳英特M4e代码编写系统V3.1安装程序.exe`，构建成功后脚本会再复制一份到仓库根目录（即当前文件夹），直接双击即可进入安装向导。
-- 许可页来源：脚本把 `服务条款.txt` 转成 RTF 写入 `desktop\build\license.rtf`（即 buildResources）。`nsis.license` 是相对 buildResources 解析的——V3.1 早期版本写到 `desktop\license.rtf`，NSIS 找不到许可页导致打包失败，现已修正。
-- 缓存与临时目录重定向到仓库内 `.cache\`（`ELECTRON_BUILDER_CACHE`、`TMP`），不写系统目录；`.cache\`、`dist\`、`desktop\app\`、`desktop\node_modules\` 均不入库。
-- 打包脚本直接调用 `node node_modules/electron-builder/cli.js`，不经过 npx 包装，少一层子进程。
-- 安装程序在安装前会强制结束旧版主程序与卸载器（`tools/installer.nsh` 的 `customInit`），避免旧卸载器被占用导致「不能打开要写入的文件」；若仍失败，删除 `%LOCALAPPDATA%\Programs\nanotech-m4e-code-writer` 后重试。
-- 安装包使用自签证书签名，首次运行可能被 SmartScreen 提示，选择「仍要运行」即可。
+- 最终交付物只有一个：`纳英特M4e代码编写系统V3.1安装程序.exe`（构建脚本会复制到仓库根目录）。
+- 这是自解压式 C# 安装器，不再使用 NSIS：许可条款 → 选择目录 → 逐文件解压（带进度与失败重试）→ 创建快捷方式 → 写入卸载项。
+- 逐文件写入带 6 次重试，遇到杀软扫描短暂锁文件不会直接失败；日志写到 `%TEMP%\m4e-install.log`，失败详情写到 `%TEMP%\m4e-install-error.txt`。
+- 之前的 NSIS 版本在部分机器上会卡在 50% 后报“无法安装”，原因是环境里的安全软件在解压 188 MB 主程序时锁文件；单文件安装器改为流式解压 + 重试，绕开这个问题。
+- 安装包使用自签证书签名；**没有 CA 证书时，Windows 仍会提示“未知发布者”**，这是 SmartScreen 信誉机制，不是安装包损坏。
 
 ## 安装被 SmartScreen / Defender 拦截时
 

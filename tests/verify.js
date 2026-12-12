@@ -654,6 +654,11 @@ try {
     const nshPath = path.join(root, 'tools', 'installer.nsh');
     if (desktopPkg.build.nsis.include === 'installer.nsh' && fs.existsSync(nshPath)) pass('安装器接入旧进程清理脚本');
     else fail('安装器缺少旧进程清理脚本');
+
+    const installerSrc = path.join(root, 'tools', 'installer', 'Installer.cs');
+    const buildPkg = path.join(root, 'tools', 'build-package.ps1');
+    if (fs.existsSync(installerSrc) && fs.existsSync(buildPkg)) pass('单文件安装器构建链完整');
+    else fail('单文件安装器构建链缺失');
 } catch (err) {
     fail('图标检查异常：' + err.message);
 }
