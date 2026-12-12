@@ -12,3 +12,7 @@ dist/
 desktop/node_modules/
 desktop/app/
 desktop/license.rtf
+
+# 打包缓存与临时构建目录
+.cache/
+.build/
