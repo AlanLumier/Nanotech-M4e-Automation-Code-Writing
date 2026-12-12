@@ -4,7 +4,7 @@
     const M4E = global.M4E = global.M4E || {};
     const { $ } = M4E.util;
 
-    const CURRENT = '3.2.2';
+    const CURRENT = '3.3.3';
     const AUTO_KEY = 'm4e.update.auto.v1';
     const REPO = 'AlanLumier/Nanotech-M4e-Automation-Code-Writing';
     const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';

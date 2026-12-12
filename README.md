@@ -1,14 +1,14 @@
-# 纳英特 M4e 代码编写系统 V3.2
+# 纳英特 M4e 代码编写系统 V3.3.3
 
 面向纳英特 M4e 教育机器人的路径规划与代码生成工具：在网格场地上点选起点、终点与途经点，
 自动规划路径并生成可直接粘贴进 M4e 开发环境的 C 语言控制代码。
-V3.2 起改为**单页面**：方案、文档与新手引导入口全部合并进 `index.html`，不再跳转第二个页面。
+V3.3.3 起改为**单页面**：方案、文档与新手引导入口全部合并进 `index.html`，不再跳转第二个页面。
 
 ## 目录结构
 
 ```
 index.html                      唯一入口：编辑器 + 方案与文档弹窗 + 服务条款 + 各类弹窗
-纳英特M4e代码编写系统V3.2.html      旧入口，保留为跳转页
+纳英特M4e代码编写系统V3.3.3.html      旧入口，保留为跳转页
 assets/css/tokens.css           设计变量：亮色 / 暗色两套配色、圆角、阴影、字体
 assets/css/base.css             基础层：重置、排版、图标、按钮、表单控件
 assets/css/app.css              组件层：顶栏、栅格、画布、指标、代码、提示
@@ -99,7 +99,7 @@ powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1   # 1) 生�
 powershell -ExecutionPolicy Bypass -File ..\tools\build-package.ps1   # 2) 打成单文件 EXE
 ```
 
-- 最终交付物只有一个：`纳英特M4e代码编写系统V3.2安装程序.exe`（构建脚本会复制到仓库根目录）。
+- 最终交付物只有一个：`纳英特M4e代码编写系统V3.3.3安装程序.exe`（构建脚本会复制到仓库根目录）。
 - 这是自解压式 C# 安装器，不再使用 NSIS：许可条款 → 选择目录 → 逐文件解压（带进度与失败重试）→ 创建快捷方式 → 写入卸载项。
 - 逐文件写入带 6 次重试，遇到杀软扫描短暂锁文件不会直接失败；日志写到 `%TEMP%\m4e-install.log`，失败详情写到 `%TEMP%\m4e-install-error.txt`。
 - 之前的 NSIS 版本在部分机器上会卡在 50% 后报“无法安装”，原因是环境里的安全软件在解压 188 MB 主程序时锁文件；单文件安装器改为流式解压 + 重试，绕开这个问题。
@@ -113,8 +113,8 @@ powershell -ExecutionPolicy Bypass -File ..\tools\build-package.ps1   # 2) 打�
   - 要在**所有电脑**上去掉提示，只能购买受信任的代码签名证书（OV/EV）重新签名。
 - **“不能打开要写入的文件 …Uninstall …exe”**：旧卸载器进程占用文件。运行 `powershell -ExecutionPolicy Bypass -File tools\install-local.ps1`，它会解除文件锁定、结束旧进程、清理残留目录、尝试添加 Defender 排除项再启动安装。
 - **实在装不上**：直接用免安装包，二选一：
-  - `纳英特M4e代码编写系统V3.2-便携版.zip`（解压后双击 exe，功能与安装版一致）；
-  - `纳英特M4e代码编写系统V3.2-网页版.zip`（解压后双击 index.html，用浏览器打开，零安装）。
+  - `纳英特M4e代码编写系统V3.3.3-便携版.zip`（解压后双击 exe，功能与安装版一致）；
+  - `纳英特M4e代码编写系统V3.3.3-网页版.zip`（解压后双击 index.html，用浏览器打开，零安装）。
 - Defender 若确实报毒，可在「Windows 安全中心 → 病毒和威胁防护 → 保护历史记录」确认文件名与路径：本项目安装包只包含 Electron 运行时、app.asar 与许可页；把样本提交到 Microsoft 误报反馈可加速解除。
 
 ## 使用要点

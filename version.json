@@ -1,1 +1,1 @@
-{"version":"3.2.2","date":"2026-12-12","notes":["服务条款取消滚动门槛","弹窗统一置顶","更新错误提示中文化","版本 3.2.2"],"download":"https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing/releases/latest","repo":"https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing"}
+{"version":"3.3.3","date":"2026-12-12","notes":["版本号提升至 3.3.3","用于测试应用的自动更新检测","安装器默认安装到 exe 同级 M4eApp","桌面端关闭硬件加速并输出启动日志"],"download":"https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing/releases/latest","repo":"https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing"}

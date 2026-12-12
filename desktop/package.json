@@ -1,6 +1,6 @@
 {
     "name": "nanotech-m4e-code-writer",
-    "version": "3.2.2",
+    "version": "3.3.3",
     "description": "纳英特 M4e 代码编写系统桌面版：网格路径规划与 C 代码生成工具",
     "private": true,
     "main": "main.js",
@@ -44,11 +44,11 @@
             "createDesktopShortcut": true,
             "createStartMenuShortcut": true,
             "shortcutName": "纳英特M4e代码编写系统",
-            "uninstallDisplayName": "纳英特M4e代码编写系统 V3.2.2",
+            "uninstallDisplayName": "纳英特M4e代码编写系统 V3.3.3",
             "installerLanguages": ["zh_CN"],
             "include": "installer.nsh",
             "license": "license.rtf",
-            "artifactName": "纳英特M4e代码编写系统V3.2.2安装程序.${ext}"
+            "artifactName": "纳英特M4e代码编写系统V3.3.3安装程序.${ext}"
         }
     }
 }
