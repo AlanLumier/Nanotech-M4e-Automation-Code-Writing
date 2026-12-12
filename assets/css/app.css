@@ -35,6 +35,14 @@
 
 .brand-mark .icon { width: 21px; height: 21px; }
 
+/* 顶栏品牌图标改用与桌面端一致的应用图标 */
+.brand-mark .brand-icon {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+}
+
 .brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 
 .brand-text h1 {
