@@ -259,7 +259,7 @@ static class Installer
             Controls.Add(pathPage);
             Controls.Add(installPage);
             Controls.Add(donePage);
-            ShowPage(licensePage);
+            ShowPage(pathPage);
         }
 
         void ShowPage(Panel page)
@@ -316,7 +316,7 @@ static class Installer
             Button next = new Button { Text = "开始安装", Left = 506, Top = 480, Width = 150, Height = 34 };
             next.Click += (s, e) => { ShowPage(installPage); StartInstall(); };
             Button back = new Button { Text = "上一步", Left = 400, Top = 480, Width = 90, Height = 34 };
-            back.Click += (s, e) => ShowPage(licensePage);
+            back.Visible = false;
             pathPage.Controls.Add(next);
             pathPage.Controls.Add(back);
         }
