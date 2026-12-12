@@ -435,6 +435,52 @@ body.is-first-run .nav-link-accent { animation: nav-pulse 2s ease-in-out 3; }
 
 .done-card .modal-foot { justify-content: center; }
 
+/* 方案与文档：合并到编辑器后的弹窗样式 */
+button.nav-link {
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.more-card { width: 560px; }
+
+.more-body {
+    display: grid;
+    gap: 16px;
+    padding: 4px 22px 12px;
+    max-height: min(64vh, 560px);
+    overflow: auto;
+}
+
+.more-section { display: grid; gap: 8px; }
+
+.more-section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+}
+
+.more-badge {
+    font: 500 11px/1 var(--font-mono);
+    color: var(--ink-3);
+}
+
+.more-note {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--ink-3);
+}
+
+.more-body .doc-list { padding: 0; }
+.more-body .panel-actions { padding: 0; flex-wrap: wrap; }
+.more-body .panel-actions .btn { flex: 0 1 auto; }
+
 /* 服务条款弹窗：卡片更高，正文独立滚动到底才解锁按钮 */
 .notice-card {
     width: 720px;

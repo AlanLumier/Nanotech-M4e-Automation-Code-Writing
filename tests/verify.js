@@ -32,12 +32,6 @@ const SCRIPT_ORDER = [
     'assets/js/app.js'
 ];
 
-const MORE_SCRIPTS = [
-    'assets/js/core/utils.js', 'assets/js/core/toast.js', 'assets/js/core/settings.js',
-    'assets/js/core/theme.js', 'assets/js/export.js', 'assets/js/onboarding.js',
-    'assets/js/more.js'
-];
-
 const sources = SCRIPT_ORDER.map((rel) => ({ rel, code: fs.readFileSync(path.join(root, rel), 'utf8') }));
 
 // ---------- 1. 代码生成基线 ----------
@@ -243,97 +237,38 @@ try {
 
 const M4E = env.sandbox.M4E;
 
-// 已完成引导的再次进入：应照常显示更新弹窗
+// 已同意条款 + 已完成引导：进入时不再弹任何弹窗
 try {
     const seenEnv = makeSandbox();
+    seenEnv.sandbox.localStorage.setItem('m4e.terms.accepted.v1', '1');
     seenEnv.sandbox.localStorage.setItem('m4e.onboarded.v1', '1');
     sources.forEach(({ rel, code }) => {
         vm.runInContext(code, seenEnv.sandbox, { filename: rel });
     });
-    if (seenEnv.elements.noticeModal.classList.contains('is-open')) pass('引导已完成时正常显示更新弹窗');
-    else fail('引导已完成时更新弹窗未显示');
-    if (!seenEnv.sandbox.document.body.classList.contains('is-first-run')) pass('引导已完成时入口不再高亮');
-    else fail('引导已完成时入口仍高亮');
-    if (!seenEnv.elements.guideModal.classList.contains('is-open')) pass('引导已完成时不再弹询问框');
-    else fail('引导已完成时仍弹询问框');
-
-    // 同意条款：写入不再显示标记并关闭
-    const agreeBtn = makeElement('button');
-    agreeBtn.dataset.action = 'agree-terms';
-    seenEnv.handlers.click({ target: agreeBtn });
-    if (seenEnv.sandbox.localStorage.getItem('m4e.notice.hidden.v1') === '1'
-        && !seenEnv.elements.noticeModal.classList.contains('is-open')) {
-        pass('同意条款后记录不再显示并关闭');
-    } else {
-        fail('同意条款未生效');
-    }
+    if (!seenEnv.elements.noticeModal.classList.contains('is-open')) pass('已同意条款时不再弹服务条款');
+    else fail('已同意条款时仍弹服务条款');
+    if (!seenEnv.elements.guideModal.classList.contains('is-open')) pass('已完成引导时不再弹询问框');
+    else fail('已完成引导时仍弹询问框');
+    if (!seenEnv.sandbox.document.body.classList.contains('is-first-run')) pass('已完成引导时入口不再高亮');
+    else fail('已完成引导时入口仍高亮');
 } catch (err) {
-    fail('引导完成分支异常：' + err.message);
+    fail('已完成分支异常：' + err.message);
 }
 
-// 更新预览：不再提醒 / 方案页入口重新打开
+// 条款滚动门：首次打开时锁定，读到底（或强制解锁）后才能同意
 try {
-    const quietEnv = makeSandbox();
-    quietEnv.sandbox.localStorage.setItem('m4e.onboarded.v1', '1');
-    quietEnv.sandbox.localStorage.setItem('m4e.notice.hidden.v1', '1');
+    const gateEnv = makeSandbox();
     sources.forEach(({ rel, code }) => {
-        vm.runInContext(code, quietEnv.sandbox, { filename: rel });
+        vm.runInContext(code, gateEnv.sandbox, { filename: rel });
     });
-    if (!quietEnv.elements.noticeModal.classList.contains('is-open')) pass('勾选后再次打开不再弹更新预览');
-    else fail('勾选后仍弹更新预览');
-
-    const reopenEnv = makeSandbox();
-    reopenEnv.sandbox.localStorage.setItem('m4e.onboarded.v1', '1');
-    reopenEnv.sandbox.localStorage.setItem('m4e.notice.hidden.v1', '1');
-    reopenEnv.sandbox.localStorage.setItem('m4e.notice.open.v1', '1');
-    sources.forEach(({ rel, code }) => {
-        vm.runInContext(code, reopenEnv.sandbox, { filename: rel });
-    });
-    if (reopenEnv.elements.noticeModal.classList.contains('is-open')) pass('方案页入口可重新打开更新预览');
-    else fail('方案页入口未能打开更新预览');
-    // 重新打开时条款处于锁定态，滚动到底后解锁两个按钮
-    const gate = reopenEnv.sandbox.M4E.termsGate;
-    const lockedBefore = reopenEnv.elements.agreeTerms.disabled && reopenEnv.elements.confirmNotice.disabled;
+    const gate = gateEnv.sandbox.M4E.termsGate;
+    const lockedBefore = gateEnv.elements.agreeTerms.disabled && gateEnv.elements.confirmNotice.disabled;
     gate.unlock();
-    const unlockedAfter = reopenEnv.elements.agreeTerms.disabled === false && reopenEnv.elements.confirmNotice.disabled === false;
+    const unlockedAfter = gateEnv.elements.agreeTerms.disabled === false && gateEnv.elements.confirmNotice.disabled === false;
     if (lockedBefore && unlockedAfter) pass('条款滚动门默认锁定，读到底后解锁');
     else fail('条款滚动门状态异常：locked=' + lockedBefore + ' unlocked=' + unlockedAfter);
 } catch (err) {
-    fail('更新预览开关分支异常：' + err.message);
-}
-
-// 选择「开始引导」应真正进入引导流程
-try {
-    const tourEnv = makeSandbox();
-    sources.forEach(({ rel, code }) => {
-        vm.runInContext(code, tourEnv.sandbox, { filename: rel });
-    });
-    const startBtn = makeElement('button');
-    startBtn.dataset.action = 'guide-start';
-    tourEnv.handlers.click({ target: startBtn, clientX: 4, clientY: 4 });
-
-    const tourM4E = tourEnv.sandbox.M4E;
-    if (tourM4E.onboarding.isActive()) pass('选择「开始引导」进入引导');
-    else fail('选择「开始引导」未进入引导');
-
-    tourM4E.onboarding.finish(true);
-    if (tourM4E.onboarding.hasSeen() && !tourM4E.onboarding.isActive()) pass('结束引导后写入标记并退出');
-    else fail('结束引导后的状态异常');
-    if (!tourEnv.elements.doneModal.classList.contains('is-open')) pass('跳过引导不弹完成提示');
-    else fail('跳过引导却弹出了完成提示');
-
-    tourM4E.onboarding.start();
-    tourM4E.onboarding.finish(true, { completed: true });
-    if (tourEnv.elements.doneModal.classList.contains('is-open')) pass('引导完成弹出大图标完成提示');
-    else fail('引导完成未弹出完成提示');
-
-    const closeDoneBtn = makeElement('button');
-    closeDoneBtn.dataset.action = 'close-done';
-    tourEnv.handlers.click({ target: closeDoneBtn, clientX: 2, clientY: 2 });
-    if (!tourEnv.elements.doneModal.classList.contains('is-open')) pass('完成提示可关闭');
-    else fail('完成提示无法关闭');
-} catch (err) {
-    fail('引导启动分支异常：' + err.message);
+    fail('条款滚动门分支异常：' + err.message);
 }
 
 // 方案页「立即开始引导」：写入一次性标记并跳回编辑器
@@ -354,6 +289,7 @@ try {
 // 带「立即开始」标记打开编辑器：直接进入引导，不弹询问框
 try {
     const autoEnv = makeSandbox();
+    autoEnv.sandbox.localStorage.setItem('m4e.terms.accepted.v1', '1');
     autoEnv.sandbox.localStorage.setItem('m4e.onboarding.force.v1', '1');
     sources.forEach(({ rel, code }) => {
         vm.runInContext(code, autoEnv.sandbox, { filename: rel });
@@ -372,6 +308,7 @@ try {
 // 途经点不再限制数量
 try {
     const wpEnv = makeSandbox();
+    wpEnv.sandbox.localStorage.setItem('m4e.terms.accepted.v1', '1');
     sources.forEach(({ rel, code }) => {
         vm.runInContext(code, wpEnv.sandbox, { filename: rel });
     });
@@ -408,6 +345,7 @@ try {
 // 方案页重置后：跳回编辑器不弹，刷新后才重新询问
 try {
     const backEnv = makeSandbox();
+    backEnv.sandbox.localStorage.setItem('m4e.terms.accepted.v1', '1');
     backEnv.sandbox.localStorage.setItem('m4e.onboarding.resetAt', String(Date.now()));
     sources.forEach(({ rel, code }) => {
         vm.runInContext(code, backEnv.sandbox, { filename: rel });
@@ -419,6 +357,7 @@ try {
 
     const reloadEnv = makeSandbox();
     reloadEnv.sandbox.performance = { getEntriesByType: () => [{ type: 'reload' }] };
+    reloadEnv.sandbox.localStorage.setItem('m4e.terms.accepted.v1', '1');
     reloadEnv.sandbox.localStorage.setItem('m4e.onboarding.resetAt', String(Date.now()));
     sources.forEach(({ rel, code }) => {
         vm.runInContext(code, reloadEnv.sandbox, { filename: rel });
@@ -446,8 +385,21 @@ if (!M4E || !M4E.app) {
     if (env.elements.codeOutput.textContent === '// 请先规划路线') pass('代码区初始占位正确');
     else fail('代码区初始占位异常');
 
-    if (env.elements.guideModal.classList.contains('is-open')) pass('首次进入弹出引导询问框');
-    else fail('首次进入未弹出引导询问框');
+    if (env.elements.noticeModal.classList.contains('is-open')) pass('首次进入先弹出服务条款');
+    else fail('首次进入未弹出服务条款');
+    if (env.elements.guideModal.classList.contains('is-open')) fail('服务条款未确认时就弹了引导');
+    else pass('服务条款未确认时不弹引导');
+
+    // 同意条款后接续弹出新手引导
+    if (M4E.termsGate) M4E.termsGate.unlock();
+    clickAction('agree-terms');
+    if (!env.elements.noticeModal.classList.contains('is-open') && env.elements.guideModal.classList.contains('is-open')) {
+        pass('同意条款后弹出新手引导询问框');
+    } else {
+        fail('同意条款后未弹出引导询问框');
+    }
+    if (env.sandbox.localStorage.getItem('m4e.terms.accepted.v1') === '1') pass('同意条款写入本地标记');
+    else fail('同意条款未写入标记');
 
     const drawIdx = html.indexOf('id="optDraw"');
     const codeOptIdx = html.indexOf('代码生成选项');
@@ -604,11 +556,8 @@ if (!M4E || !M4E.app) {
     clickAction('guide-later');
     if (M4E.onboarding.hasSeen()) pass('选择「先自己看看」后写入完成标记');
     else fail('选择「先自己看看」后未写入标记');
-    if (!env.elements.guideModal.classList.contains('is-open') && env.elements.noticeModal.classList.contains('is-open')) {
-        pass('跳过引导后改为显示更新弹窗');
-    } else {
-        fail('跳过引导后的弹窗状态异常');
-    }
+    if (!env.elements.guideModal.classList.contains('is-open')) pass('跳过引导后关闭询问框');
+    else fail('跳过引导后询问框未关闭');
     if (!env.sandbox.document.body.classList.contains('is-first-run')) pass('跳过引导后入口停止高亮');
     else fail('跳过引导后入口仍在高亮');
 
@@ -627,88 +576,63 @@ if (!M4E || !M4E.app) {
     else fail('存在 console.error：' + env.errors.join(' | '));
 }
 
-// ---------- 3. 方案页结构 ----------
+// ---------- 3. 方案与文档弹窗（已合并进首页） ----------
 try {
-    const moreHtml = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
-    const moreJs = fs.readFileSync(path.join(root, 'assets/js/more.js'), 'utf8');
+    if (!fs.existsSync(path.join(root, 'more.html'))) pass('方案与文档已合并，more.html 已移除');
+    else fail('仍存在独立的 more.html');
+    if (!fs.existsSync(path.join(root, 'assets/js/more.js'))) pass('more.js 已移除');
+    else fail('仍存在 assets/js/more.js');
 
-    const moreIds = new Set([...moreHtml.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
-    const missingMoreIds = [...moreJs.matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => !moreIds.has(id));
-    if (missingMoreIds.length === 0) pass('方案页 ID 引用完整');
-    else fail('方案页缺少元素：' + missingMoreIds.join(', '));
-
-    const moreActions = new Set([...moreHtml.matchAll(/data-action="([^"]+)"/g)].map((m) => m[1]));
-    const moreHandlers = new Set([...moreJs.matchAll(/^\s*'([a-z-]+)':/gm)].map((m) => m[1]));
-    const missingMoreHandlers = [...moreActions].filter((a) => !moreHandlers.has(a));
-    if (missingMoreHandlers.length === 0) pass('方案页动作全部有处理器');
-    else fail('方案页动作缺少处理器：' + missingMoreHandlers.join(', '));
-
-    const moreScripts = [...moreHtml.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-    const missingMoreScripts = moreScripts.filter((rel) => !fs.existsSync(path.join(root, rel)));
-    if (moreScripts.length > 0 && missingMoreScripts.length === 0) pass('方案页脚本引用有效');
-    else fail('方案页脚本缺失：' + missingMoreScripts.join(', '));
-} catch (err) {
-    fail('方案页检查异常：' + err.message);
-}
-
-// ---------- 4. 方案页运行时 ----------
-try {
-    const moreHtmlText = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
-    const moreEnv = makeSandbox(moreHtmlText);
-    MORE_SCRIPTS.forEach((rel) => {
-        vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), moreEnv.sandbox, { filename: rel });
+    const actions = new Set([...html.matchAll(/data-action="([^"]+)"/g)].map((m) => m[1]));
+    ['open-more', 'close-more', 'save-plan', 'import-plan', 'restart-onboarding', 'start-guide-now', 'open-terms'].forEach((action) => {
+        if (actions.has(action)) pass('首页包含合并后动作：' + action);
+        else fail('首页缺少动作：' + action);
     });
-    pass('方案页脚本加载并初始化');
 
-    const moreM4E = moreEnv.sandbox.M4E;
-    const clickMore = (action) => {
-        const btn = makeElement('button');
-        btn.dataset.action = action;
-        moreEnv.handlers.click({ target: btn, clientX: 8, clientY: 8 });
-    };
+    clickAction('open-more');
+    if (env.elements.moreModal.classList.contains('is-open')) pass('打开方案与文档弹窗');
+    else fail('未打开方案与文档弹窗');
 
-    moreEnv.sandbox.localStorage.removeItem('m4e.plan.latest');
-    clickMore('save-plan');
-    if (moreEnv.errors.length === 0) pass('无方案时保存给出提示且不报错');
-    else fail('方案页保存异常：' + moreEnv.errors.join(' | '));
+    env.elements.toastContainer.children.length = 0;
+    env.sandbox.localStorage.removeItem('m4e.plan.latest');
+    clickAction('save-plan');
+    if (env.elements.toastContainer.children.some((t) => t.textContent.indexOf('还没有方案') >= 0)) pass('无方案时保存给出提示');
+    else fail('无方案时保存未提示');
 
-    moreEnv.sandbox.localStorage.setItem('m4e.plan.latest', JSON.stringify({
+    env.sandbox.localStorage.setItem('m4e.plan.latest', JSON.stringify({
         field: { rows: 7, cols: 7 },
-        params: { speed: '60' },
+        params: {},
         points: { start: [1, 1], end: [3, 3], waypoints: [] },
-        options: { lcd: true, beep: true, sprint: true, estimate: true }
+        options: {}
     }));
-    clickMore('save-plan');
-    const planDownload = moreEnv.downloads[moreEnv.downloads.length - 1];
-    if (planDownload && planDownload.download === 'm4e-plan.json' && planDownload._clicked) pass('方案页导出方案 JSON');
-    else fail('方案页未导出方案 JSON');
+    clickAction('save-plan');
+    const planDownload = env.downloads[env.downloads.length - 1];
+    if (planDownload && planDownload.download === 'm4e-plan.json' && planDownload._clicked) pass('弹窗内可导出方案 JSON');
+    else fail('弹窗内未导出方案 JSON');
 
-    moreM4E.onboarding.markSeen();
-    clickMore('restart-onboarding');
-    if (!moreM4E.onboarding.hasSeen()) pass('方案页可重置新手引导');
-    else fail('方案页未能重置新手引导');
-    if (moreEnv.sandbox.localStorage.getItem('m4e.onboarding.resetAt')) pass('方案页重置后写入刷新标记');
-    else fail('方案页重置未写入刷新标记');
+    M4E.onboarding.markSeen();
+    clickAction('restart-onboarding');
+    if (env.sandbox.localStorage.getItem('m4e.onboarding.resetAt')) pass('弹窗内可重置引导并写刷新标记');
+    else fail('弹窗内重置引导失败');
 
-    clickMore('start-guide-now');
-    if (moreEnv.sandbox.localStorage.getItem('m4e.onboarding.force.v1') === '1') pass('方案页「立即开始」写入跳转标记');
-    else fail('方案页「立即开始」未写入跳转标记');
-    if (moreEnv.sandbox.location.href === 'index.html') pass('方案页「立即开始」跳回编辑器');
-    else fail('方案页「立即开始」未跳转');
+    clickAction('start-guide-now');
+    if (M4E.onboarding.isActive()) pass('弹窗内可立即开始引导');
+    else fail('弹窗内立即开始引导失败');
+    M4E.onboarding.finish(true);
 
-    moreEnv.sandbox.location.href = '';
-    clickMore('open-notice');
-    if (moreEnv.sandbox.localStorage.getItem('m4e.notice.open.v1') === '1') pass('方案页「查看更新内容」写入打开标记');
-    else fail('方案页「查看更新内容」未写入标记');
-    if (moreEnv.sandbox.location.href === 'index.html') pass('方案页「查看更新内容」跳回编辑器');
-    else fail('方案页「查看更新内容」未跳转');
-    if (moreEnv.errors.length === 0) pass('方案页无 console.error 输出');
-    else fail('方案页存在 console.error：' + moreEnv.errors.join(' | '));
+    clickAction('close-more');
+    if (!env.elements.moreModal.classList.contains('is-open')) pass('可关闭方案与文档弹窗');
+    else fail('关闭方案与文档弹窗失败');
+
+    clickAction('open-terms');
+    if (env.elements.noticeModal.classList.contains('is-open')) pass('弹窗内可重新查看服务条款');
+    else fail('弹窗内未能打开服务条款');
+    clickAction('close-notice');
 } catch (err) {
-    fail('方案页运行异常：' + err.message);
+    fail('方案与文档弹窗异常：' + err.message);
 }
 
-// ---------- 5. 图标引用完整性（含 JS 动态拼接的图标名） ----------
+// ---------- 4. 图标引用完整性（含 JS 动态拼接的图标名） ----------
 function missingIcons(pageHtml, jsList) {
     const symbols = new Set([...pageHtml.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
     const htmlUses = [...pageHtml.matchAll(/href="#(i-[a-z-]+)"/g)].map((m) => m[1]);
@@ -718,18 +642,14 @@ function missingIcons(pageHtml, jsList) {
 }
 
 try {
-    const moreHtmlText = fs.readFileSync(path.join(root, 'more.html'), 'utf8');
     const indexMissing = missingIcons(html, SCRIPT_ORDER);
-    const moreMissing = missingIcons(moreHtmlText, MORE_SCRIPTS);
     if (indexMissing.length === 0) pass('首页图标引用完整');
     else fail('首页缺少图标：' + indexMissing.join(', '));
-    if (moreMissing.length === 0) pass('方案页图标引用完整');
-    else fail('方案页缺少图标：' + moreMissing.join(', '));
 } catch (err) {
     fail('图标检查异常：' + err.message);
 }
 
-// ---------- 6. 样式完整性（变量定义、弹窗发光不被裁剪） ----------
+// ---------- 5. 样式完整性（变量定义、弹窗发光不被裁剪） ----------
 function cssIssues(cssFiles) {
     const css = cssFiles.map((rel) => fs.readFileSync(path.join(root, rel), 'utf8')).join('\n');
     const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
@@ -747,25 +667,17 @@ function cssIssues(cssFiles) {
 
 try {
     const indexCss = ['tokens', 'base', 'app', 'components', 'layout', 'tour'].map((n) => 'assets/css/' + n + '.css');
-    const moreCss = ['tokens', 'base', 'app', 'components', 'layout', 'more'].map((n) => 'assets/css/' + n + '.css');
-
-    const indexStyles = cssIssues(indexCss);
-    if (indexStyles.missingVars.length === 0) pass('首页样式变量定义完整');
-    else fail('首页存在未定义变量：' + indexStyles.missingVars.join(', '));
-    if (!indexStyles.modalClipped) pass('弹窗卡片未被 overflow 裁剪（发光可见）');
+    const styles = cssIssues(indexCss);
+    if (styles.missingVars.length === 0) pass('首页样式变量定义完整');
+    else fail('首页存在未定义变量：' + styles.missingVars.join(', '));
+    if (!styles.modalClipped) pass('弹窗卡片未被 overflow 裁剪（发光可见）');
     else fail('弹窗卡片仍设置了 overflow: hidden，光晕会被裁掉');
-    if (indexStyles.hasRing) pass('弹窗发光规则存在');
+    if (styles.hasRing) pass('弹窗发光规则存在');
     else fail('弹窗发光规则缺失');
-    if (indexStyles.hasToastGlow) pass('顶部提示条发光规则存在');
+    if (styles.hasToastGlow) pass('顶部提示条发光规则存在');
     else fail('顶部提示条发光规则缺失');
-    if (!indexStyles.toastTopLine) pass('顶部提示条不再有顶部亮线');
+    if (!styles.toastTopLine) pass('顶部提示条不再有顶部亮线');
     else fail('顶部提示条仍保留顶部亮线');
-
-    const moreStyles = cssIssues(moreCss);
-    if (moreStyles.missingVars.length === 0) pass('方案页样式变量定义完整');
-    else fail('方案页存在未定义变量：' + moreStyles.missingVars.join(', '));
-    if (!moreStyles.modalClipped) pass('方案页未出现弹窗裁剪规则');
-    else fail('方案页弹窗裁剪规则异常');
 } catch (err) {
     fail('样式检查异常：' + err.message);
 }

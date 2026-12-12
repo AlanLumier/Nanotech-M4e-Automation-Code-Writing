@@ -25,8 +25,7 @@
         }
     }
 
-    const NOTICE_HIDDEN_KEY = 'm4e.notice.hidden.v1';
-    const NOTICE_OPEN_KEY = 'm4e.notice.open.v1';
+    const TERMS_ACCEPTED_KEY = 'm4e.terms.accepted.v1';
 
     function readFlag(key, consume) {
         try {
@@ -458,10 +457,11 @@
         toast.show('参数已恢复默认', 'info');
     }
 
-    // ---------- 事件 ----------
+    // ---------- 服务条款 / 方案与文档 ----------
+    let startupIntent = null; // 'guide' | 'start'：条款确认后要继续的动作
+
     function openNotice() {
         $('noticeModal').classList.add('is-open');
-        // 每次打开把条款滚回顶部并重新锁定两个按钮
         if (M4E.termsGate) M4E.termsGate.reset();
     }
 
@@ -469,10 +469,113 @@
         $('noticeModal').classList.remove('is-open');
     }
 
+    function continueAfterTerms() {
+        if (startupIntent === 'start' && M4E.onboarding) {
+            M4E.onboarding.start();
+        } else if (startupIntent === 'guide') {
+            $('guideModal').classList.add('is-open');
+            if (document.body) document.body.classList.add('is-first-run');
+        }
+        startupIntent = null;
+    }
+
     function agreeTerms() {
-        writeFlag(NOTICE_HIDDEN_KEY, true);
+        writeFlag(TERMS_ACCEPTED_KEY, true);
         $('noticeModal').classList.remove('is-open');
-        toast.show('已同意《服务条款》，可在「方案与文档」页重新查看', 'success');
+        toast.show('已同意《服务条款》，可在「方案与文档」中重新查看', 'success');
+        continueAfterTerms();
+    }
+
+    function openMore() {
+        refreshPlanStatus();
+        refreshOnboarding();
+        $('moreModal').classList.add('is-open');
+    }
+
+    function closeMore() {
+        $('moreModal').classList.remove('is-open');
+    }
+
+    function coordLabel(point) {
+        return Array.isArray(point) ? `(${point[0]}, ${point[1]})` : '未选';
+    }
+
+    function refreshPlanStatus() {
+        const el = $('planStatus');
+        if (!el) return;
+        const latest = exporter.readLatest();
+        if (!latest || !latest.points) {
+            el.textContent = '还没有可用的方案，先在编辑器里规划一次路线。';
+            return;
+        }
+        const field = latest.field || {};
+        const points = latest.points;
+        const waypoints = Array.isArray(points.waypoints) ? points.waypoints.length : 0;
+        el.textContent = `最近方案：场地 ${field.rows}×${field.cols}，起点 ${coordLabel(points.start)}，终点 ${coordLabel(points.end)}，途经点 ${waypoints} 个。`;
+    }
+
+    function refreshOnboarding() {
+        const el = $('onboardingStatus');
+        if (!el) return;
+        el.textContent = M4E.onboarding.hasSeen() ? '已完成' : '未完成';
+    }
+
+    function savePlan() {
+        const latest = exporter.readLatest();
+        if (!latest) {
+            toast.show('还没有方案，先规划一次路线再保存', 'warning');
+            return;
+        }
+        try {
+            const plan = exporter.buildPlan(latest);
+            exporter.download('m4e-plan.json', JSON.stringify(plan, null, 2), 'application/json;charset=utf-8');
+            toast.show('方案已保存为 m4e-plan.json', 'success');
+        } catch (err) {
+            console.error('保存方案失败:', err);
+            toast.show('保存方案失败', 'error');
+        }
+    }
+
+    function importPlan() {
+        const input = $('planFile');
+        if (!input) return;
+        input.value = '';
+        input.click();
+    }
+
+    function handlePlanFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const plan = exporter.parsePlan(String(reader.result));
+                applyPlan(plan);
+                closeMore();
+                toast.show('方案已导入并重新规划', 'success');
+            } catch (err) {
+                toast.show('导入失败：' + err.message, 'error');
+            }
+        };
+        reader.onerror = () => toast.show('读取文件失败', 'error');
+        reader.readAsText(file);
+    }
+
+    function restartOnboarding() {
+        M4E.onboarding.resetSeen();
+        M4E.onboarding.markResetPending();
+        refreshOnboarding();
+        toast.show('已重置，刷新页面后会重新询问是否进入引导', 'success', 5200);
+    }
+
+    function startGuideNow() {
+        M4E.onboarding.resetSeen();
+        closeMore();
+        if (!readFlag(TERMS_ACCEPTED_KEY, false)) {
+            startupIntent = 'start';
+            openNotice();
+            return;
+        }
+        M4E.onboarding.start();
     }
 
     const ACTIONS = {
@@ -527,9 +630,15 @@
             $('guideModal').classList.remove('is-open');
             if (document.body) document.body.classList.remove('is-first-run');
             M4E.onboarding.markSeen();
-            toast.show('随时可在「方案与文档」页重新开启引导', 'info', 3800);
-            openNotice();
+            toast.show('随时可在「方案与文档」中重新开启引导', 'info', 3800);
         },
+        'open-more': openMore,
+        'close-more': closeMore,
+        'open-terms': openNotice,
+        'save-plan': savePlan,
+        'import-plan': importPlan,
+        'restart-onboarding': restartOnboarding,
+        'start-guide-now': startGuideNow,
         'close-done': () => {
             $('doneModal').classList.remove('is-open');
         },
@@ -572,6 +681,13 @@
                 regenerateForOptions();
             });
         });
+
+        const input = $('planFile');
+        if (input) {
+            input.addEventListener('change', (event) => {
+                handlePlanFile(event.target.files && event.target.files[0]);
+            });
+        }
 
         ['hd0', 'hd1', 'hd2'].forEach((id) => {
             const el = $(id);
@@ -616,8 +732,7 @@
         const onboarding = M4E.onboarding;
         const pendingReset = onboarding && onboarding.hasResetPending();
         const forceStart = onboarding && onboarding.consumeForceStart();
-        const noticeOpen = readFlag(NOTICE_OPEN_KEY, true);
-        const noticeHidden = readFlag(NOTICE_HIDDEN_KEY, false);
+        const termsAccepted = readFlag(TERMS_ACCEPTED_KEY, false);
         let needsIntro = onboarding && !onboarding.hasSeen();
 
         if (forceStart) needsIntro = false;
@@ -625,20 +740,29 @@
         if (pendingReset) {
             if (navigationType() === 'reload') {
                 onboarding.clearResetPending();
+                needsIntro = true;
             } else {
                 needsIntro = false;
-                toast.show('引导已重置，按 F5 刷新后会重新询问是否进入引导', 'info', 5200);
+                toast.show('引导已重置，刷新页面后会重新询问是否进入引导', 'info', 5200);
             }
         }
 
-        if (needsIntro) {
+        startupIntent = forceStart ? 'start' : (needsIntro ? 'guide' : null);
+
+        // 使用逻辑：先服务条款，再新手引导
+        if (!termsAccepted) {
+            openNotice();
+        } else if (startupIntent === 'start') {
+            onboarding.start();
+            startupIntent = null;
+        } else if (startupIntent === 'guide') {
             $('guideModal').classList.add('is-open');
             if (document.body) document.body.classList.add('is-first-run');
-        } else if (noticeOpen || (!pendingReset && !forceStart && !noticeHidden)) {
-            openNotice();
+            startupIntent = null;
         }
 
-        if (forceStart) onboarding.start();
+        refreshPlanStatus();
+        refreshOnboarding();
         updatePlayButton();
         updateProgress();
 
