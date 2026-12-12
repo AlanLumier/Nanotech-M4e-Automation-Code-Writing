@@ -35,6 +35,7 @@ tests/golden-codegen.json       代码生成基线
 desktop/                        Electron 桌面壳（main.js + package.json）
 tools/build-desktop.ps1         Electron + NSIS 打包脚本
 tools/icon.ico                  应用与安装包图标
+assets/img/app-icon.png         顶栏品牌与桌面端共用的应用图标
 ```
 
 ## 使用逻辑
@@ -101,6 +102,7 @@ powershell -ExecutionPolicy Bypass -File ..\tools\build-desktop.ps1
 - 许可页来源：脚本把 `服务条款.txt` 转成 RTF 写入 `desktop\build\license.rtf`（即 buildResources）。`nsis.license` 是相对 buildResources 解析的——V3.1 早期版本写到 `desktop\license.rtf`，NSIS 找不到许可页导致打包失败，现已修正。
 - 缓存与临时目录重定向到仓库内 `.cache\`（`ELECTRON_BUILDER_CACHE`、`TMP`），不写系统目录；`.cache\`、`dist\`、`desktop\app\`、`desktop\node_modules\` 均不入库。
 - 打包脚本直接调用 `node node_modules/electron-builder/cli.js`，不经过 npx 包装，少一层子进程。
+- 安装程序在安装前会强制结束旧版主程序与卸载器（`tools/installer.nsh` 的 `customInit`），避免旧卸载器被占用导致「不能打开要写入的文件」；若仍失败，删除 `%LOCALAPPDATA%\Programs\nanotech-m4e-code-writer` 后重试。
 - 安装包使用自签证书签名，首次运行可能被 SmartScreen 提示，选择「仍要运行」即可。
 
 ## 使用要点

@@ -46,6 +46,7 @@
             "shortcutName": "纳英特M4e代码编写系统",
             "uninstallDisplayName": "纳英特M4e代码编写系统 V3.1",
             "installerLanguages": ["zh_CN"],
+            "include": "installer.nsh",
             "license": "license.rtf",
             "artifactName": "纳英特M4e代码编写系统V3.1安装程序.${ext}"
         }

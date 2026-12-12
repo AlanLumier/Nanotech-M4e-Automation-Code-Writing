@@ -645,6 +645,15 @@ try {
     const indexMissing = missingIcons(html, SCRIPT_ORDER);
     if (indexMissing.length === 0) pass('首页图标引用完整');
     else fail('首页缺少图标：' + indexMissing.join(', '));
+
+    const brandIcon = path.join(root, 'assets', 'img', 'app-icon.png');
+    if (html.indexOf('brand-icon') >= 0 && fs.existsSync(brandIcon)) pass('顶栏品牌使用应用图标');
+    else fail('顶栏品牌图标缺失');
+
+    const desktopPkg = JSON.parse(fs.readFileSync(path.join(root, 'desktop', 'package.json'), 'utf8'));
+    const nshPath = path.join(root, 'tools', 'installer.nsh');
+    if (desktopPkg.build.nsis.include === 'installer.nsh' && fs.existsSync(nshPath)) pass('安装器接入旧进程清理脚本');
+    else fail('安装器缺少旧进程清理脚本');
 } catch (err) {
     fail('图标检查异常：' + err.message);
 }

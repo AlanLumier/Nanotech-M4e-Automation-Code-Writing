@@ -24,10 +24,13 @@ Copy-Item ..\index.html, '..\服务条款.txt', '..\使用指南.docx', '..\算�
 Copy-Item ..\assets\css\*.css "$appDir\assets\css"
 Copy-Item ..\assets\js\*.js "$appDir\assets\js"
 Copy-Item ..\assets\js\core\*.js "$appDir\assets\js\core"
+Copy-Item ..\assets\img -Recurse "$appDir\assets\img"
 
 # 2) 服务条款 UTF-8 -> RTF，写入 buildResources（NSIS 从这里取许可页）
 $buildRes = Join-Path (Get-Location) 'build'
 New-Item -ItemType Directory -Force -Path $buildRes | Out-Null
+# 自定义 NSIS 脚本：安装前结束旧进程，避免卸载器文件被占用
+Copy-Item (Join-Path $root 'tools\installer.nsh') (Join-Path $buildRes 'installer.nsh') -Force
 $text = [System.IO.File]::ReadAllText((Join-Path $root '服务条款.txt'), [System.Text.Encoding]::UTF8)
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.Append('{\rtf1\ansi\ansicpg936\deff0{\fonttbl{\f0\fnil\fcharset134 Microsoft YaHei;}}\f0\fs22 ')
