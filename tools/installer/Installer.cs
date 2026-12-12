@@ -18,10 +18,6 @@ static class Installer
     const string AppExe = "纳英特M4e代码编写系统.exe";
     const string Version = "3.1.0";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\M4eCodeWriter";
-    const int SB_VERT = 1;
-
-    [DllImport("user32.dll")] static extern int GetScrollPos(IntPtr hWnd, int bar);
-    [DllImport("user32.dll")] static extern bool GetScrollRange(IntPtr hWnd, int bar, out int min, out int max);
 
     static string DefaultDir()
     {
@@ -226,6 +222,7 @@ static class Installer
         readonly Panel donePage = new Panel();
         readonly RichTextBox terms = new RichTextBox();
         readonly Button agree = new Button();
+        readonly CheckBox agreeCheck = new CheckBox();
         readonly TextBox pathBox = new TextBox();
         readonly ProgressBar bar = new ProgressBar();
         readonly Label status = new Label();
@@ -238,6 +235,7 @@ static class Installer
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(244, 246, 249);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             BuildLicense();
             BuildPath();
             BuildInstall();
@@ -268,28 +266,20 @@ static class Installer
             terms.ReadOnly = true; terms.BorderStyle = BorderStyle.FixedSingle; terms.Font = new Font("Microsoft YaHei UI", 9F);
             terms.BackColor = Color.White;
             try { terms.Text = Encoding.UTF8.GetString(ReadResource("terms.txt")); } catch { terms.Text = "服务条款读取失败"; }
-            terms.VScroll += (s, e) => UpdateAgree();
-            terms.TextChanged += (s, e) => UpdateAgree();
             licensePage.Controls.Add(terms);
-            Label hint = new Label { Text = "请滚动阅读至条款末尾后继续", Left = 24, Top = 446, AutoSize = true, ForeColor = Color.FromArgb(107, 114, 128) };
+            Label hint = new Label { Text = "请阅读条款；同意后勾选下方复选框继续", Left = 24, Top = 446, AutoSize = true, ForeColor = Color.FromArgb(107, 114, 128) };
             licensePage.Controls.Add(hint);
-            agree.Text = "同意条款并继续"; agree.Width = 150; agree.Height = 34; agree.Left = 506; agree.Top = 480;
+            agreeCheck.Text = "我已阅读并同意《服务条款》";
+            agreeCheck.Left = 24; agreeCheck.Top = 480; agreeCheck.Width = 340; agreeCheck.AutoSize = true;
+            agreeCheck.CheckedChanged += (s, e) => { agree.Enabled = agreeCheck.Checked; };
+            licensePage.Controls.Add(agreeCheck);
+            agree.Text = "下一步"; agree.Width = 150; agree.Height = 34; agree.Left = 506; agree.Top = 476;
             agree.Enabled = false;
             agree.Click += (s, e) => { ShowPage(pathPage); };
-            Button cancel = new Button { Text = "退出", Width = 90, Height = 34, Left = 400, Top = 480 };
+            Button cancel = new Button { Text = "退出", Width = 90, Height = 34, Left = 400, Top = 476 };
             cancel.Click += (s, e) => Close();
             licensePage.Controls.Add(agree);
             licensePage.Controls.Add(cancel);
-            Shown += (s, e) => UpdateAgree();
-        }
-
-        void UpdateAgree()
-        {
-            if (!terms.IsHandleCreated) return;
-            int min, max;
-            GetScrollRange(terms.Handle, SB_VERT, out min, out max);
-            int pos = GetScrollPos(terms.Handle, SB_VERT);
-            agree.Enabled = max <= 0 || pos >= max - 4;
         }
 
         void BuildPath()

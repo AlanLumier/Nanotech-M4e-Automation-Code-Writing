@@ -34,6 +34,7 @@ Copy-Item '服务条款.txt' "$build\terms.txt" -Force
 Write-Output '3/5 编译安装器...'
 if (Test-Path $exe) { Remove-Item $exe -Force }
 & $csc /nologo /target:winexe /out:$exe `
+    /win32icon:tools\icon.ico `
     /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
     /reference:System.Core.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll `
     "/resource:$zip,payload.zip" "/resource:$build\terms.txt,terms.txt" `
