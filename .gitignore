@@ -11,7 +11,7 @@ desktop.ini
 dist/
 desktop/node_modules/
 desktop/app/
-desktop/build/license.rtf
+desktop/build/
 
 # 打包缓存与临时构建目录
 .cache/
