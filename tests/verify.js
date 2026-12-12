@@ -666,8 +666,8 @@ try {
     } else {
         fail('版本比较逻辑异常');
     }
-    M4E.update.applyInfo({ version: '3.2.0', notes: ['新增关于与更新页'], download: 'https://example.com' });
-    if (M4E.update.state.latest === '3.2.0' && String(env.elements.updateNotes.innerHTML).indexOf('新增关于与更新页') >= 0) {
+    M4E.update.applyInfo({ version: '3.3.0', notes: ['新增关于与更新页'], download: 'https://example.com' });
+    if (M4E.update.state.latest === '3.3.0' && String(env.elements.updateNotes.innerHTML).indexOf('新增关于与更新页') >= 0) {
         pass('更新说明可渲染并识别新版本');
     } else {
         fail('更新说明渲染异常');

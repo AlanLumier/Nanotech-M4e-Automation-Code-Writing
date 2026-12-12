@@ -1,6 +1,6 @@
 # build-package.ps1 — 生成单文件安装程序（自解压 EXE，不依赖 NSIS）
 # 流程：整理 Electron 载荷 -> 压缩 -> 与条款一起内嵌进 C# 安装器 -> csc 编译 -> 签名 -> 静默安装自测
-# 产物：dist\纳英特M4e代码编写系统V3.1安装程序.exe（同时复制到仓库根目录）
+# 产物：dist\纳英特M4e代码编写系统V3.2安装程序.exe（同时复制到仓库根目录）
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -10,7 +10,7 @@ if (-not (Test-Path $payloadDir)) { throw "缺少 Electron 载荷：$payloadDir�
 
 $build = 'dist\build'
 $zip = "$build\payload.zip"
-$exe = 'dist\纳英特M4e代码编写系统V3.1安装程序.exe'
+$exe = 'dist\纳英特M4e代码编写系统V3.2安装程序.exe'
 $csc = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $za = 'desktop\node_modules\7zip-bin\win\x64\7za.exe'
 
@@ -81,6 +81,6 @@ try {
     if (Test-Path $testDir) { Remove-Item -Recurse -Force $testDir }
 }
 
-Copy-Item $exe (Join-Path $root '纳英特M4e代码编写系统V3.1安装程序.exe') -Force
+Copy-Item $exe (Join-Path $root '纳英特M4e代码编写系统V3.2安装程序.exe') -Force
 Get-Item $exe | Select-Object Name, Length
 Write-Output 'OK: 单文件安装程序已生成并复制到根目录。'

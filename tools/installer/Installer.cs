@@ -1,6 +1,6 @@
 // 纳英特 M4e 代码编写系统安装器（单文件，自解压）
-// 编译：csc /target:winexe /resource:payload.zip,payload.zip /resource:terms.txt,terms.txt ...
-// 支持 /S 静默安装（可用环境变量 M4E_INSTALL_DIR 指定目录），/U 卸载。
+// 编译：csc /target:winexe /win32icon:tools\icon.ico /resource:payload.zip,payload.zip /resource:terms.txt,terms.txt ...
+// 支持 /S 静默安装（M4E_INSTALL_DIR 可指定目录），/U 卸载。
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -16,8 +16,16 @@ static class Installer
 {
     const string AppName = "纳英特M4e代码编写系统";
     const string AppExe = "纳英特M4e代码编写系统.exe";
-    const string Version = "3.1.0";
+    const string Version = "3.2.0";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\M4eCodeWriter";
+
+    static readonly string LogPath = Path.Combine(Path.GetTempPath(), "m4e-install.log");
+
+    static void Log(string message)
+    {
+        try { File.AppendAllText(LogPath, DateTime.Now.ToString("HH:mm:ss") + " " + message + Environment.NewLine); }
+        catch { }
+    }
 
     static string DefaultDir()
     {
@@ -29,14 +37,6 @@ static class Installer
     {
         string env = Environment.GetEnvironmentVariable("M4E_INSTALL_DIR");
         return string.IsNullOrEmpty(env) ? DefaultDir() : env;
-    }
-
-    static readonly string LogPath = Path.Combine(Path.GetTempPath(), "m4e-install.log");
-
-    static void Log(string message)
-    {
-        try { File.AppendAllText(LogPath, DateTime.Now.ToString("HH:mm:ss") + " " + message + Environment.NewLine); }
-        catch { }
     }
 
     static byte[] ReadResource(string name)
@@ -63,7 +63,6 @@ static class Installer
                 {
                     if (p.Id == self) continue;
                     string name = p.ProcessName;
-                    // 只结束主程序与卸载器，绝不能误杀安装器自身（安装器名字里同样含“纳英特”）
                     bool target = string.Equals(name, AppName, StringComparison.Ordinal)
                         || name.StartsWith("Uninstall " + AppName, StringComparison.Ordinal)
                         || string.Equals(name, "Uninstall", StringComparison.OrdinalIgnoreCase);
@@ -79,57 +78,58 @@ static class Installer
         catch { }
     }
 
-    static void WriteWithRetry(ZipArchiveEntry entry, string target)
-    {
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                using (Stream input = entry.Open())
-                using (FileStream output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    input.CopyTo(output);
-                }
-                return;
-            }
-            catch (Exception err)
-            {
-                bool retryable = err is IOException || err is UnauthorizedAccessException;
-                if (!retryable || attempt >= 6) throw;
-                Log("写入重试 " + attempt + "：" + target + " / " + err.Message);
-                System.Threading.Thread.Sleep(700);
-            }
-        }
-    }
-
-    static void ExtractAll(string dir, Action<int, string> progress)
+    // 先把内嵌 zip 落到临时文件，避免整包进内存；再按字节进度解压
+    static void InstallCore(string dir, Action<int, string> report)
     {
         KillRunning();
         if (Directory.Exists(dir)) Directory.Delete(dir, true);
         Directory.CreateDirectory(dir);
-        byte[] zipBytes = ReadResource("payload.zip");
-        using (MemoryStream ms = new MemoryStream(zipBytes))
-        using (ZipArchive zip = new ZipArchive(ms, ZipArchiveMode.Read))
+        string tempZip = Path.Combine(Path.GetTempPath(), "m4e-payload-" + Guid.NewGuid().ToString("N") + ".zip");
+        try
         {
-            int total = zip.Entries.Count;
-            int done = 0;
-            foreach (ZipArchiveEntry entry in zip.Entries)
+            if (report != null) report(0, "正在准备安装包（首次读取约需几秒）…");
+            using (Stream res = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
+            using (FileStream fs = new FileStream(tempZip, FileMode.Create, FileAccess.Write))
             {
-                string target = Path.Combine(dir, entry.FullName.Replace('/', '\\'));
-                if (entry.FullName.EndsWith("/"))
+                if (res == null) throw new InvalidOperationException("安装载荷缺失");
+                res.CopyTo(fs);
+            }
+            long total = 0;
+            using (ZipArchive zip = ZipFile.OpenRead(tempZip))
+            {
+                foreach (ZipArchiveEntry e in zip.Entries) total += e.Length;
+                long written = 0;
+                int lastPercent = -1;
+                foreach (ZipArchiveEntry entry in zip.Entries)
                 {
-                    Directory.CreateDirectory(target);
-                }
-                else
-                {
+                    string target = Path.Combine(dir, entry.FullName.Replace('/', '\\'));
+                    if (entry.FullName.EndsWith("/")) { Directory.CreateDirectory(target); continue; }
                     string parent = Path.GetDirectoryName(target);
                     if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
                     if (File.Exists(target)) File.SetAttributes(target, FileAttributes.Normal);
-                    WriteWithRetry(entry, target);
+                    using (Stream input = entry.Open())
+                    using (FileStream output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None))
+                    {
+                        byte[] buffer = new byte[1024 * 1024];
+                        int read;
+                        while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            output.Write(buffer, 0, read);
+                            written += read;
+                            int percent = total > 0 ? (int)(written * 100 / total) : 100;
+                            if (percent != lastPercent && report != null)
+                            {
+                                lastPercent = percent;
+                                report(percent, entry.FullName);
+                            }
+                        }
+                    }
                 }
-                done++;
-                if (progress != null) progress(done * 100 / Math.Max(1, total), entry.FullName);
             }
+        }
+        finally
+        {
+            try { File.Delete(tempZip); } catch { }
         }
     }
 
@@ -147,11 +147,10 @@ static class Installer
             string[] links = { Path.Combine(desktop, AppName + ".lnk"), Path.Combine(startMenu, AppName + ".lnk") };
             foreach (string link in links)
             {
-                object shortcut = shellType.InvokeMember("CreateShortcut",
-                    BindingFlags.InvokeMethod, null, shell, new object[] { link });
+                object shortcut = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { link });
                 shortcut.GetType().InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { exe });
                 shortcut.GetType().InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { dir });
-                shortcut.GetType().InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { AppName + " " + Version });
+                shortcut.GetType().InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { AppName + " V3.2" });
                 shortcut.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
             }
         }
@@ -165,7 +164,7 @@ static class Installer
     {
         using (RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
-            key.SetValue("DisplayName", AppName + " V3.1");
+            key.SetValue("DisplayName", AppName + " V3.2");
             key.SetValue("DisplayVersion", Version);
             key.SetValue("Publisher", "AlanLumier");
             key.SetValue("InstallLocation", dir);
@@ -190,12 +189,11 @@ static class Installer
         {
             Log("静默安装开始，目标=" + InstallDir());
             string dir = InstallDir();
-            ExtractAll(dir, (percent, name) => { if (percent % 20 == 0) Log("解压 " + percent + "% " + name); });
+            InstallCore(dir, null);
             Log("解压完成");
-            try { CreateShortcuts(dir); Log("快捷方式完成"); }
-            catch (Exception shortcutErr) { Log("创建快捷方式失败（忽略）：" + shortcutErr.Message); }
-            try { WriteUninstallEntry(dir); Log("卸载信息完成"); }
-            catch (Exception regErr) { Log("写入卸载信息失败（忽略）：" + regErr.Message); }
+            try { CreateShortcuts(dir); } catch (Exception e) { Log("快捷方式失败（忽略）：" + e.Message); }
+            try { WriteUninstallEntry(dir); } catch (Exception e) { Log("卸载信息失败（忽略）：" + e.Message); }
+            Log("静默安装完成");
             return 0;
         }
         catch (Exception err)
@@ -234,10 +232,11 @@ static class Installer
         readonly TextBox pathBox = new TextBox();
         readonly ProgressBar bar = new ProgressBar();
         readonly Label status = new Label();
+        bool installing;
 
         public SetupForm()
         {
-            Text = AppName + " V3.1 安装";
+            Text = AppName + " V3.2 安装";
             ClientSize = new Size(680, 560);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -351,43 +350,73 @@ static class Installer
             if (installing) return;
             installing = true;
             string dir = pathBox.Text.Trim();
-            if (dir.Length == 0) { MessageBox.Show(this, "请选择安装位置", AppName); ShowPage(pathPage); installing = false; return; }
-            Log("GUI 开始安装，目标=" + dir);
-            UseWaitCursor = true;
-            try
+            if (dir.Length == 0)
             {
-                ExtractAll(dir, (percent, name) =>
-                {
-                    bar.Value = Math.Min(100, percent);
-                    status.Text = "正在解压：" + name;
-                    Application.DoEvents();
-                });
-                Log("解压完成");
-                status.Text = "正在创建快捷方式…";
-                Application.DoEvents();
-                try { CreateShortcuts(dir); Log("快捷方式完成"); }
-                catch (Exception shortcutErr) { Log("快捷方式失败（忽略）：" + shortcutErr.Message); }
-                try { WriteUninstallEntry(dir); Log("卸载信息完成"); }
-                catch (Exception regErr) { Log("卸载信息失败（忽略）：" + regErr.Message); }
-                bar.Value = 100;
-                status.Text = "安装完成";
-                ShowPage(donePage);
-            }
-            catch (Exception err)
-            {
-                Log("GUI 安装失败：" + err);
-                string log = Path.Combine(Path.GetTempPath(), "m4e-install-error.txt");
-                File.WriteAllText(log, err.ToString());
-                MessageBox.Show(this, "安装失败：" + err.Message + "\n\n详细信息：" + log, AppName);
+                MessageBox.Show(this, "请选择安装位置", AppName);
                 ShowPage(pathPage);
-            }
-            finally
-            {
-                UseWaitCursor = false;
                 installing = false;
+                return;
             }
+            Log("GUI 开始安装，目标=" + dir);
+            bar.Style = ProgressBarStyle.Marquee;
+            bar.MarqueeAnimationSpeed = 24;
+            status.Text = "正在准备安装包…";
+            System.Threading.Thread worker = new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    InstallCore(dir, (percent, name) =>
+                    {
+                        try
+                        {
+                            BeginInvoke((Action)(() =>
+                            {
+                                if (bar.Style != ProgressBarStyle.Continuous)
+                                {
+                                    bar.Style = ProgressBarStyle.Continuous;
+                                    bar.Value = 0;
+                                }
+                                bar.Value = Math.Min(100, Math.Max(0, percent));
+                                status.Text = "正在解压：" + name;
+                            }));
+                        }
+                        catch { }
+                    });
+                    Log("解压完成");
+                    BeginInvoke((Action)(() => { status.Text = "正在创建快捷方式…"; }));
+                    try { CreateShortcuts(dir); Log("快捷方式完成"); }
+                    catch (Exception shortcutErr) { Log("快捷方式失败（忽略）：" + shortcutErr.Message); }
+                    try { WriteUninstallEntry(dir); Log("卸载信息完成"); }
+                    catch (Exception regErr) { Log("卸载信息失败（忽略）：" + regErr.Message); }
+                    Log("安装完成");
+                    BeginInvoke((Action)(() =>
+                    {
+                        bar.Style = ProgressBarStyle.Continuous;
+                        bar.Value = 100;
+                        status.Text = "安装完成";
+                        installing = false;
+                        ShowPage(donePage);
+                    }));
+                }
+                catch (Exception err)
+                {
+                    Log("GUI 安装失败：" + err);
+                    string log = Path.Combine(Path.GetTempPath(), "m4e-install-error.txt");
+                    try { File.WriteAllText(log, err.ToString()); } catch { }
+                    try
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            installing = false;
+                            MessageBox.Show(this, "安装失败：" + err.Message + "\n\n详细信息：" + log, AppName);
+                            ShowPage(pathPage);
+                        }));
+                    }
+                    catch { }
+                }
+            });
+            worker.IsBackground = true;
+            worker.Start();
         }
-
-        bool installing;
     }
 }
