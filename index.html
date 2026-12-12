@@ -73,6 +73,7 @@
         </div>
         <div class="app-bar-actions">
             <button type="button" class="nav-link nav-link-accent" id="navDocs" data-action="open-more"><svg class="icon" aria-hidden="true"><use href="#i-save"></use></svg>方案与文档</button>
+            <button type="button" class="nav-link" data-action="open-about"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>关于与更新</button>
             <button type="button" class="icon-btn" id="themeToggle" data-action="toggle-theme" aria-label="切换深浅色" title="切换深浅色">
                 <svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>
             </button>
@@ -354,6 +355,71 @@
     </div>
 </div>
 
+<div class="modal" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card about-card">
+        <div class="modal-head">
+            <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg></span>
+            <h2 id="aboutTitle">关于与更新</h2>
+        </div>
+        <div class="modal-body about-body">
+            <div class="segmented about-tabs">
+                <button type="button" class="is-active" data-action="about-tab" data-about-tab="about">关于</button>
+                <button type="button" data-action="about-tab" data-about-tab="update">更新</button>
+            </div>
+
+            <section class="about-section" data-about-panel="about">
+                <div class="about-hero">
+                    <img class="about-icon" src="assets/img/app-icon.png" alt="">
+                    <div>
+                        <h3>纳英特 M4e 代码编写系统</h3>
+                        <span class="about-version">版本 <b id="aboutVersion">V3.1.0</b></span>
+                    </div>
+                </div>
+                <dl class="about-list">
+                    <div><dt>创作者</dt><dd>AlanLumier &lt;1957784559@qq.com&gt;</dd></div>
+                    <div><dt>项目主页</dt><dd><a href="https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing" target="_blank" rel="noopener">github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing</a></dd></div>
+                    <div><dt>技术栈</dt><dd>原生 HTML / CSS / JavaScript + Electron 桌面壳</dd></div>
+                    <div><dt>许可</dt><dd>个人学习与教学使用，详见服务条款</dd></div>
+                </dl>
+                <div class="about-actions">
+                    <button type="button" class="btn btn-sm" data-action="open-terms">
+                        <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>查看服务条款
+                    </button>
+                </div>
+            </section>
+
+            <section class="about-section" data-about-panel="update" hidden>
+                <label class="switch">
+                    <input type="checkbox" id="autoUpdate" checked>
+                    <span class="switch-track"><span class="switch-thumb"></span></span>
+                    <span class="switch-text">
+                        <span class="switch-title">自动检查更新</span>
+                        <span class="switch-desc">每次打开时读取 GitHub 上的版本信息</span>
+                    </span>
+                </label>
+                <div class="update-row">
+                    <span>当前版本 <b id="currentVersion">v3.1.0</b></span>
+                    <span id="updateStatus" class="update-status">尚未检查</span>
+                </div>
+                <div class="panel-actions update-actions">
+                    <button type="button" class="btn btn-sm" data-action="check-update">
+                        <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>检查更新
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" id="downloadUpdate" data-action="download-update" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>立即更新
+                    </button>
+                </div>
+                <div class="update-notes" id="updateNotes">
+                    <p class="update-empty">点击「检查更新」获取最新版本说明。</p>
+                </div>
+            </section>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn btn-primary" data-action="close-about">关闭</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="moreModal" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
     <div class="modal-card more-card">
         <div class="modal-head">
@@ -560,6 +626,7 @@
 <script src="assets/js/samples.js"></script>
 <script src="assets/js/onboarding.js"></script>
 <script src="assets/js/terms.js"></script>
+<script src="assets/js/update.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

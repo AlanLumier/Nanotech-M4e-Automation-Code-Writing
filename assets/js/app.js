@@ -634,6 +634,20 @@
         },
         'open-more': openMore,
         'close-more': closeMore,
+        'open-about': () => { if (M4E.update) M4E.update.open('about'); },
+        'close-about': () => { if (M4E.update) M4E.update.close(); },
+        'about-tab': (event) => {
+            const tab = event.target.closest('[data-about-tab]');
+            if (tab && M4E.update) M4E.update.switchTab(tab.dataset.aboutTab);
+        },
+        'check-update': () => {
+            if (!M4E.update) return;
+            M4E.update.check({ silent: false }).then((result) => {
+                if (result.latest) toast.show('发现新版本 v' + result.latest, 'success', 3800);
+                else if (!result.error) toast.show('已是最新版本', 'info', 3000);
+            });
+        },
+        'download-update': () => { if (M4E.update) M4E.update.download(); },
         'open-terms': openNotice,
         'save-plan': savePlan,
         'import-plan': importPlan,
@@ -693,6 +707,13 @@
             const el = $(id);
             if (el) el.addEventListener('focus', () => { lastHdInput = el; });
         });
+
+        const autoUpdate = $('autoUpdate');
+        if (autoUpdate) {
+            autoUpdate.addEventListener('change', () => {
+                if (M4E.update) M4E.update.setAuto(autoUpdate.checked);
+            });
+        }
 
         settings.bind((id) => {
             // 动画速度只影响预览播放，不影响路径与代码
@@ -763,6 +784,7 @@
 
         refreshPlanStatus();
         refreshOnboarding();
+        if (M4E.update) M4E.update.init();
         updatePlayButton();
         updateProgress();
 

@@ -208,6 +208,8 @@ static class Installer
         Log("启动 args=" + string.Join(" ", args) + " silent=" + silent);
         if (uninstall) { try { Process.Start(Path.Combine(InstallDir(), "uninstall.bat")); } catch { } return 0; }
         if (silent) return SilentInstall();
+        Application.ThreadException += (s, e) => Log("UI 异常：" + e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("未处理异常：" + e.ExceptionObject);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new SetupForm());
@@ -340,8 +342,11 @@ static class Installer
 
         void StartInstall()
         {
+            if (installing) return;
+            installing = true;
             string dir = pathBox.Text.Trim();
-            if (dir.Length == 0) { MessageBox.Show(this, "请选择安装位置", AppName); ShowPage(pathPage); return; }
+            if (dir.Length == 0) { MessageBox.Show(this, "请选择安装位置", AppName); ShowPage(pathPage); installing = false; return; }
+            Log("GUI 开始安装，目标=" + dir);
             UseWaitCursor = true;
             try
             {
@@ -351,16 +356,20 @@ static class Installer
                     status.Text = "正在解压：" + name;
                     Application.DoEvents();
                 });
+                Log("解压完成");
                 status.Text = "正在创建快捷方式…";
                 Application.DoEvents();
-                CreateShortcuts(dir);
-                WriteUninstallEntry(dir);
+                try { CreateShortcuts(dir); Log("快捷方式完成"); }
+                catch (Exception shortcutErr) { Log("快捷方式失败（忽略）：" + shortcutErr.Message); }
+                try { WriteUninstallEntry(dir); Log("卸载信息完成"); }
+                catch (Exception regErr) { Log("卸载信息失败（忽略）：" + regErr.Message); }
                 bar.Value = 100;
                 status.Text = "安装完成";
                 ShowPage(donePage);
             }
             catch (Exception err)
             {
+                Log("GUI 安装失败：" + err);
                 string log = Path.Combine(Path.GetTempPath(), "m4e-install-error.txt");
                 File.WriteAllText(log, err.ToString());
                 MessageBox.Show(this, "安装失败：" + err.Message + "\n\n详细信息：" + log, AppName);
@@ -369,7 +378,10 @@ static class Installer
             finally
             {
                 UseWaitCursor = false;
+                installing = false;
             }
         }
+
+        bool installing;
     }
 }

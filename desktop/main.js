@@ -28,6 +28,11 @@ function createWindow() {
     });
     Menu.setApplicationMenu(null);
     interceptLocalDocuments(win);
+    // 外部链接（关于页里的 GitHub 地址）交给系统浏览器，不在应用内导航
+    win.webContents.setWindowOpenHandler(({ url }) => {
+        if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+        return { action: 'deny' };
+    });
     win.loadFile(path.join(__dirname, 'app', 'index.html'));
 }
 

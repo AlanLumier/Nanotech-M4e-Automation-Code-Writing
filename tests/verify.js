@@ -29,6 +29,7 @@ const SCRIPT_ORDER = [
     'assets/js/samples.js',
     'assets/js/onboarding.js',
     'assets/js/terms.js',
+    'assets/js/update.js',
     'assets/js/app.js'
 ];
 
@@ -659,6 +660,23 @@ try {
     const buildPkg = path.join(root, 'tools', 'build-package.ps1');
     if (fs.existsSync(installerSrc) && fs.existsSync(buildPkg)) pass('单文件安装器构建链完整');
     else fail('单文件安装器构建链缺失');
+
+    if (M4E.update && M4E.update.compare('3.2.0', '3.1.0') === 1 && M4E.update.compare('3.1.0', '3.1.0') === 0) {
+        pass('版本比较逻辑正确');
+    } else {
+        fail('版本比较逻辑异常');
+    }
+    M4E.update.applyInfo({ version: '3.2.0', notes: ['新增关于与更新页'], download: 'https://example.com' });
+    if (M4E.update.state.latest === '3.2.0' && String(env.elements.updateNotes.innerHTML).indexOf('新增关于与更新页') >= 0) {
+        pass('更新说明可渲染并识别新版本');
+    } else {
+        fail('更新说明渲染异常');
+    }
+    if (env.elements.downloadUpdate.disabled === false) pass('发现新版本后「立即更新」可点击');
+    else fail('发现新版本后「立即更新」仍禁用');
+    M4E.update.setAuto(false);
+    if (env.sandbox.localStorage.getItem('m4e.update.auto.v1') === '0') pass('自动检查更新开关可持久化');
+    else fail('自动检查更新开关未写入');
 } catch (err) {
     fail('图标检查异常：' + err.message);
 }
