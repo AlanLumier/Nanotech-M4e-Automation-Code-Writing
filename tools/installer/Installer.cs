@@ -92,7 +92,7 @@ static class Installer
             Directory.Delete(dir, true);
         }
         Directory.CreateDirectory(dir);
-        string tempZip = Path.Combine(Path.GetTempPath(), "m4e-payload-" + Guid.NewGuid().ToString("N") + ".zip");
+        string tempZip = Path.Combine(dir, ".m4e-payload-" + Guid.NewGuid().ToString("N") + ".zip");
         try
         {
             if (report != null) report(0, "正在准备安装包（首次读取约需几秒）…");
