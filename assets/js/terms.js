@@ -47,7 +47,7 @@
             bodyEl = el('termsBody');
             agreeBtn = el('agreeTerms');
             confirmBtn = el('confirmNotice');
-            setUnlocked(false);
+            setUnlocked(true);
             if (bodyEl && bodyEl.addEventListener) {
                 bodyEl.addEventListener('scroll', onScroll);
                 // 滚轮/触控板直接落在正文上时兜底复查
@@ -62,7 +62,7 @@
             if (!bodyEl) return;
             if (typeof bodyEl.scrollTop === 'number') bodyEl.scrollTop = 0;
             if (bodyEl.scrollTo) bodyEl.scrollTo({ top: 0 });
-            setUnlocked(false);
+            setUnlocked(true);
         },
         // 供自测强制解锁（真实页面靠滚动触发）
         unlock() {

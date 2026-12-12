@@ -4,7 +4,7 @@
     const M4E = global.M4E = global.M4E || {};
     const { $ } = M4E.util;
 
-    const CURRENT = '3.2.0';
+    const CURRENT = '3.2.2';
     const AUTO_KEY = 'm4e.update.auto.v1';
     const REPO = 'AlanLumier/Nanotech-M4e-Automation-Code-Writing';
     const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
@@ -101,6 +101,17 @@
         });
     }
 
+    function friendlyError(err) {
+        const raw = err && err.message ? err.message : '';
+        if (/404/.test(raw)) return '无法更新：更新信息不存在（HTTP 404）';
+        if (/403/.test(raw)) return '无法更新：请求被拒绝（HTTP 403）';
+        if (/429/.test(raw)) return '无法更新：请求过于频繁（HTTP 429），请稍后再试';
+        if (/HTTP 5\\d\\d/.test(raw)) return '无法更新：服务器错误（' + raw + '）';
+        if (/JSON|Unexpected token/i.test(raw)) return '无法更新：更新信息格式异常，请稍后再试';
+        if (raw) return '无法更新：' + raw;
+        return '无法更新：网络不可用，请检查网络后重试';
+    }
+
     function check(options) {
         const opts = options || {};
         if (state.busy) return Promise.resolve(state);
@@ -125,7 +136,7 @@
             .catch((err) => {
                 state.busy = false;
                 state.checked = true;
-                state.error = err.message || '网络不可用';
+                state.error = friendlyError(err);
                 render();
                 if (!opts.silent && M4E.toast) M4E.toast.show('检查更新失败：' + state.error, 'warning', 3800);
                 return state;

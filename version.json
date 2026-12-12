@@ -1,12 +1,1 @@
-{
-    "version": "3.2.0",
-    "date": "2026-12-12",
-    "notes": [
-        "安装器改为后台线程解压，进度条实时推进",
-        "修复安装器误杀自身导致点击开始安装即退出",
-        "新增「关于与更新」页：GitHub 版本检测、自动更新开关、更新内容",
-        "安装包版本号统一升级至 V3.2"
-    ],
-    "download": "https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing/releases/latest",
-    "repo": "https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing"
-}
+{"version":"3.2.2","date":"2026-12-12","notes":["服务条款取消滚动门槛","弹窗统一置顶","更新错误提示中文化","版本 3.2.2"],"download":"https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing/releases/latest","repo":"https://github.com/AlanLumier/Nanotech-M4e-Automation-Code-Writing"}

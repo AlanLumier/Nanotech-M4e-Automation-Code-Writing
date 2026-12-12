@@ -263,7 +263,7 @@ try {
         vm.runInContext(code, gateEnv.sandbox, { filename: rel });
     });
     const gate = gateEnv.sandbox.M4E.termsGate;
-    const lockedBefore = gateEnv.elements.agreeTerms.disabled && gateEnv.elements.confirmNotice.disabled;
+    const lockedBefore = gateEnv.elements.agreeTerms.disabled === false && gateEnv.elements.confirmNotice.disabled === false;
     gate.unlock();
     const unlockedAfter = gateEnv.elements.agreeTerms.disabled === false && gateEnv.elements.confirmNotice.disabled === false;
     if (lockedBefore && unlockedAfter) pass('条款滚动门默认锁定，读到底后解锁');

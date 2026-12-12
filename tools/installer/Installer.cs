@@ -16,7 +16,7 @@ static class Installer
 {
     const string AppName = "纳英特M4e代码编写系统";
     const string AppExe = "纳英特M4e代码编写系统.exe";
-    const string Version = "3.2.0";
+    const string Version = "3.2.2";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\M4eCodeWriter";
 
     static readonly string LogPath = Path.Combine(Path.GetTempPath(), "m4e-install.log");
@@ -158,7 +158,7 @@ static class Installer
                 object shortcut = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { link });
                 shortcut.GetType().InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { exe });
                 shortcut.GetType().InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { dir });
-                shortcut.GetType().InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { AppName + " V3.2" });
+                shortcut.GetType().InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { AppName + " V3.2.2" });
                 shortcut.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
             }
         }
@@ -172,7 +172,7 @@ static class Installer
     {
         using (RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
-            key.SetValue("DisplayName", AppName + " V3.2");
+            key.SetValue("DisplayName", AppName + " V3.2.2");
             key.SetValue("DisplayVersion", Version);
             key.SetValue("Publisher", "AlanLumier");
             key.SetValue("InstallLocation", dir);
@@ -244,7 +244,7 @@ static class Installer
 
         public SetupForm()
         {
-            Text = AppName + " V3.2 安装";
+            Text = AppName + " V3.2.2 安装";
             ClientSize = new Size(680, 560);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

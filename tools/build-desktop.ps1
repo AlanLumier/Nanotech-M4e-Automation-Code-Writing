@@ -1,4 +1,4 @@
-# build-desktop.ps1 — 生成《纳英特M4e代码编写系统V3.2安装程序.exe》（Electron + NSIS）
+# build-desktop.ps1 — 生成《纳英特M4e代码编写系统V3.2.2安装程序.exe》（Electron + NSIS）
 # 两阶段流程（绕开 winCodeSign 符号链接解压在本机普通权限下失败的问题）：
 #   1) electron-builder --dir 出解包目录
 #   2) rcedit（winCodeSign 缓存里现成的）手动嵌图标 + 版本信息
@@ -20,7 +20,7 @@ $cacheRoot = Join-Path $root '.cache'
 $appDir = 'app'
 if (Test-Path $appDir) { Remove-Item -Recurse -Force $appDir }
 New-Item -ItemType Directory -Force -Path "$appDir\assets\css", "$appDir\assets\js\core" | Out-Null
-Copy-Item ..\index.html, '..\服务条款.txt', '..\使用指南.docx', '..\算法说明.docx', '..\纳英特M4e代码编写系统V3.2.html', '..\README.md' $appDir
+Copy-Item ..\index.html, '..\服务条款.txt', '..\使用指南.docx', '..\算法说明.docx', '..\纳英特M4e代码编写系统V3.2.2.html', '..\README.md' $appDir
 Copy-Item ..\assets\css\*.css "$appDir\assets\css"
 Copy-Item ..\assets\js\*.js "$appDir\assets\js"
 Copy-Item ..\assets\js\core\*.js "$appDir\assets\js\core"
