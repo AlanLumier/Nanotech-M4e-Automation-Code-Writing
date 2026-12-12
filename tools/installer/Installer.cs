@@ -82,7 +82,15 @@ static class Installer
     static void InstallCore(string dir, Action<int, string> report)
     {
         KillRunning();
-        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        if (Directory.Exists(dir))
+        {
+            // 防止误选源码/项目目录导致整个目录被删除
+            bool looksLikeSource = File.Exists(Path.Combine(dir, "index.html"))
+                || File.Exists(Path.Combine(dir, "package.json"))
+                || Directory.Exists(Path.Combine(dir, ".git"));
+            if (looksLikeSource) throw new InvalidOperationException("安装目录不能是源码或项目目录，请新建一个空文件夹后再安装。");
+            Directory.Delete(dir, true);
+        }
         Directory.CreateDirectory(dir);
         string tempZip = Path.Combine(Path.GetTempPath(), "m4e-payload-" + Guid.NewGuid().ToString("N") + ".zip");
         try
